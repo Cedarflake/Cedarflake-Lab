@@ -63,6 +63,7 @@ test("allows an external repository project to own a showcase", () => {
   const externalShowcaseProject = {
     ...externalProject,
     showcase: {
+      accentColor: "#75CBFF",
       label: "External showcase",
       tags: ["External", "Preview"],
       cover: {
@@ -75,6 +76,19 @@ test("allows an external repository project to own a showcase", () => {
   } as const satisfies CatalogProject
 
   assert.doesNotThrow(() => validateProjectCatalog([externalShowcaseProject]))
+
+  for (const accentColor of [undefined, "#75CBF", "#75CBFF00", "#75CGFF", " #75CBFF"]) {
+    assert.throws(
+      () =>
+        validateProjectCatalog([
+          asProject({
+            ...externalShowcaseProject,
+            showcase: { ...externalShowcaseProject.showcase, accentColor },
+          }),
+        ]),
+      /Invalid project showcase accent color:/,
+    )
+  }
 })
 
 test("rejects missing, ambiguous, and duplicate project sources", () => {

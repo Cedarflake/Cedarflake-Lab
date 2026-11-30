@@ -15,7 +15,7 @@
 .workbench-group__icon {
   width: 18px;
   height: 18px;
-  color: var(--color-coral-deep);
+  color: var(--color-accent);
 }
 
 .workbench-group__header h3 {
@@ -24,7 +24,7 @@
 }
 
 .workbench-list li + li {
-  border-top: 1px solid rgba(37, 29, 42, 0.1);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .workbench-list a {
@@ -43,6 +43,7 @@
 
 .workbench-list strong {
   font-size: 16px;
+  transition: color var(--duration-interaction) var(--ease-interaction);
 }
 
 .workbench-list p {
@@ -57,8 +58,9 @@
   transition: transform 160ms ease;
 }
 
-.workbench-list a:hover strong {
-  color: var(--color-coral-deep);
+.workbench-list a:hover strong,
+.workbench-list a:focus-visible strong {
+  color: var(--color-accent);
 }
 
 .workbench-list a:hover svg {

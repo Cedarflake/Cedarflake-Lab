@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { ArrowUpRight } from "lucide-react"
 
 import { siteConfig } from "../config/site"
@@ -12,6 +12,10 @@ interface ProjectCardProps {
 
 type CoverLoadState = "loading" | "ready" | "error"
 
+interface ProjectCardStyle extends CSSProperties {
+  "--color-accent": string
+}
+
 const projectDateFormatter = new Intl.DateTimeFormat(siteConfig.locale, {
   day: "2-digit",
   month: "short",
@@ -22,7 +26,8 @@ const projectDateFormatter = new Intl.DateTimeFormat(siteConfig.locale, {
 export function ProjectCard({ project }: ProjectCardProps) {
   const [coverLoadState, setCoverLoadState] = useState<CoverLoadState>("loading")
   const coverImageRef = useRef<HTMLImageElement>(null)
-  const { cover, label, note, tags } = project.showcase
+  const { accentColor, cover, label, note, tags } = project.showcase
+  const cardStyle: ProjectCardStyle = { "--color-accent": accentColor }
 
   useEffect(() => {
     const image = coverImageRef.current
@@ -40,7 +45,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
   }, [cover.src])
 
   return (
-    <article className="project-card">
+    <article className="project-card" style={cardStyle}>
       <a
         className="project-primary-link"
         data-project-primary-link="true"

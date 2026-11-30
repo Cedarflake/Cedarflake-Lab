@@ -8,7 +8,7 @@
 }
 
 .catalog-carousel .carousel__slide {
-  border: 1px solid var(--color-ink);
+  border: 1px solid var(--border-soft);
 }
 
 .catalog-carousel .carousel__viewport:focus-visible {

@@ -7,7 +7,19 @@
 }
 
 .featured-carousel .carousel__track {
-  gap: 32px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--carousel-slide-width);
+  grid-template-rows: auto auto auto 1fr auto auto;
+  column-gap: 32px;
+  row-gap: 0;
+}
+
+.featured-carousel .carousel__slide {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  row-gap: 0;
 }
 
 .carousel__toolbar {
@@ -49,38 +61,6 @@
   color: var(--color-ink);
 }
 
-.carousel__controls button {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--color-ink);
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-ink);
-  cursor: pointer;
-  place-items: center;
-  transition:
-    border-color 160ms ease,
-    color 160ms ease;
-}
-
-.carousel__controls button:hover:not([aria-disabled="true"]) {
-  background: var(--color-yellow);
-  border-color: var(--color-ink);
-  color: var(--color-ink);
-}
-
-.carousel__controls button[aria-disabled="true"] {
-  cursor: not-allowed;
-  opacity: 0.32;
-}
-
-.carousel__controls svg {
-  width: 18px;
-  height: 18px;
-}
-
 .carousel__viewport {
   min-width: 0;
   overflow-x: auto;
@@ -93,7 +73,7 @@
 .carousel__viewport:focus-visible {
   border-radius: 0;
   corner-shape: var(--corner-shape-smooth);
-  outline: 3px solid var(--color-ink);
+  outline: 3px solid var(--color-accent-strong);
   outline-offset: 6px;
 }
 
@@ -144,7 +124,7 @@
   }
 
   .featured-carousel .carousel__track {
-    gap: 20px;
+    column-gap: 20px;
   }
 }
 

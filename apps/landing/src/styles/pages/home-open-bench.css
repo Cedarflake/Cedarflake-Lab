@@ -1,23 +1,23 @@
 .open-bench {
-  --color-selection-text: var(--color-yellow);
+  --color-selection-text: var(--color-ink);
   position: relative;
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   gap: 44px 80px;
   overflow: hidden;
   padding: 80px var(--page-gutter);
-  background: var(--color-blue);
-  color: var(--color-white);
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 .open-bench a:focus-visible {
-  outline-color: var(--color-yellow);
+  outline-color: var(--color-coral-deep);
 }
 .open-bench__heading {
   position: relative;
   z-index: 1;
 }
 .open-bench .eyebrow {
-  color: var(--color-white);
+  color: var(--color-ink);
 }
 .open-bench h2 {
   max-width: 700px;
@@ -31,10 +31,12 @@
   position: absolute;
   bottom: -160px;
   left: -80px;
-  width: 360px;
-  height: 360px;
-  border: 64px solid var(--color-yellow);
+  width: 488px;
+  height: 488px;
   border-radius: 50%;
+  background: color-mix(in srgb, var(--color-red) 32%, var(--color-white));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 64px), #000 calc(100% - 63px));
+  pointer-events: none;
   content: "";
 }
 .bench-stack {
@@ -46,10 +48,10 @@
   grid-template-columns: 120px 1fr;
   gap: 24px;
   padding: 20px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  border-bottom: 1px solid var(--border-soft);
 }
 .bench-stack li:first-child {
-  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  border-top: 1px solid var(--border-soft);
 }
 .bench-stack span {
   font-size: 1rem;
@@ -67,14 +69,15 @@
   align-items: center;
   min-height: 56px;
   padding: 14px 24px;
-  background: var(--color-paper);
+  background: color-mix(in srgb, var(--color-red) 16%, var(--color-white));
   color: var(--color-ink);
   font-size: 1rem;
   font-weight: 700;
-  transition: background 180ms ease;
+  transition: background-color var(--duration-interaction) var(--ease-interaction);
 }
-.open-bench > a:hover {
-  background: var(--color-yellow);
+.open-bench > a:hover,
+.open-bench > a:focus-visible {
+  background: color-mix(in srgb, var(--color-red) 32%, var(--color-white));
 }
 @media (max-width: 760px) {
   .open-bench {
@@ -88,7 +91,7 @@
   .open-bench::after {
     left: auto;
     right: -150px;
-    opacity: 0.15;
+    opacity: 0.35;
   }
   .bench-stack li {
     grid-template-columns: 100px 1fr;

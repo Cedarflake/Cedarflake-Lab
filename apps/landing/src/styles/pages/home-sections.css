@@ -1,5 +1,18 @@
+.page-section {
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 24%, var(--color-white));
+  --color-card-hover: var(--color-accent-soft);
+  --color-selection-text: var(--color-accent-strong);
+}
+
 .hero + .page-section {
   padding-top: calc(var(--section-space) * 1.75);
+}
+
+.page-section--featured {
+  --color-accent: var(--color-ink);
+  --color-accent-strong: var(--color-ink);
+  --color-marker-background: color-mix(in srgb, var(--color-ink) 8%, var(--color-white));
+  --color-marker-border: color-mix(in srgb, var(--color-ink) 40%, var(--color-white));
 }
 
 .page-section--catalog {
@@ -7,6 +20,8 @@
 }
 
 .page-section--workbench {
+  --color-accent: var(--color-blue);
+  --color-accent-strong: var(--color-blue-deep);
   display: grid;
   grid-template-columns: minmax(300px, 0.75fr) minmax(0, 1.25fr);
   gap: clamp(40px, 6vw, 88px);
@@ -44,10 +59,15 @@
 
 .workbench-groups {
   margin-top: 5px;
-  border-top: 1px solid var(--color-ink);
+  border-top: 1px solid var(--border-soft);
 }
 
 .page-section--others {
+  --color-accent: var(--color-yellow);
+  --color-accent-strong: var(--color-yellow-deep);
+  --color-marker-background: color-mix(in srgb, var(--color-yellow) 70%, var(--color-white));
+  --color-marker-border: #d9b34a;
+  --color-card-hover: color-mix(in srgb, var(--color-yellow) 50%, var(--color-white));
   background: var(--color-surface-others);
 }
 

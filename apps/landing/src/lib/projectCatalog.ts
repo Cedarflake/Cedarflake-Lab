@@ -238,7 +238,7 @@ export function validateProjectCatalog(projects: readonly ProjectEntry[]) {
     }
 
     if (project.showcase) {
-      const { cover, label, note, tags } = project.showcase
+      const { accentColor, cover, label, note, tags } = project.showcase
       const showcaseText = [
         label,
         cover.src,
@@ -247,6 +247,10 @@ export function validateProjectCatalog(projects: readonly ProjectEntry[]) {
         ...(note === undefined ? [] : [note]),
       ]
       const normalizedTags = tags.map((tag) => tag.trim().toLowerCase())
+
+      if (!/^#[0-9a-f]{6}$/i.test(accentColor)) {
+        throw new Error(`Invalid project showcase accent color: ${projectLabel}`)
+      }
 
       if (
         !label.trim() ||

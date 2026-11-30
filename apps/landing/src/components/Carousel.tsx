@@ -249,6 +249,7 @@ export function Carousel<Project extends CarouselItem>({
               </span>
             </output>
             <button
+              className="icon-button"
               type="button"
               onClick={() => {
                 if (!isAtStart) scrollToProject(activeIndex - 1)
@@ -260,6 +261,7 @@ export function Carousel<Project extends CarouselItem>({
               <ArrowLeft aria-hidden="true" />
             </button>
             <button
+              className="icon-button"
               type="button"
               onClick={() => {
                 if (!isAtEnd) scrollToProject(activeIndex + 1)

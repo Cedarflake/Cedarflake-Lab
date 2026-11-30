@@ -5,7 +5,7 @@ code,
 
 .eyebrow {
   grid-column: 1 / -1;
-  color: var(--color-coral-deep);
+  color: var(--color-muted);
   font-size: 0.8125rem;
   font-weight: 750;
   letter-spacing: 0.1em;

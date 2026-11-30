@@ -42,7 +42,7 @@ function LetterpressArtwork({ isCompact = false }: LetterpressArtworkProps) {
         />
       </g>
       <g className="hero__letter hero__letter--l">
-        <path d="M30 26H112V308H274V390H30Z" />
+        <path d="M30 26H112V266A42 42 0 0 0 154 308H274V390H154A124 124 0 0 1 30 266Z" />
       </g>
       <g className="hero__letter hero__letter--a">
         <path

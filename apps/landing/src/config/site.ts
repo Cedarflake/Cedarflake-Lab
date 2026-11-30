@@ -76,7 +76,7 @@ export const siteConfig = {
         index: "02",
         eyebrow: "Tools & components",
         titleId: "blocks-title",
-        title: "Small projects. Specific uses.",
+        title: "Small projects.\nSpecific uses.",
         description:
           "Projects for desktop workflows, browser tasks, web development, and game input.",
       },

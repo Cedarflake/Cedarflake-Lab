@@ -36,7 +36,7 @@ export function ProjectActions({ project }: ProjectActionsProps) {
     <div className="project-actions">
       {externalAction && externalPresentation ? (
         <a
-          className={`project-action project-action--${externalAction.kind}`}
+          className={`icon-button project-action project-action--${externalAction.kind}`}
           data-project-action={externalAction.kind}
           href={externalAction.url}
           rel="noreferrer"
@@ -48,7 +48,7 @@ export function ProjectActions({ project }: ProjectActionsProps) {
         </a>
       ) : null}
       <a
-        className="project-action project-action--source"
+        className="icon-button project-action project-action--source"
         data-project-action="source"
         href={projectSourceUrl(project)}
         rel="noreferrer"

@@ -1,3 +1,52 @@
+.icon-button {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border-soft);
+  border-radius: 0;
+  background: var(--color-white);
+  color: var(--color-ink);
+  line-height: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-interaction) var(--ease-interaction),
+    border-color var(--duration-interaction) var(--ease-interaction),
+    color var(--duration-interaction) var(--ease-interaction),
+    transform var(--duration-interaction) var(--ease-interaction);
+}
+
+.icon-button:is(:hover, :focus-visible):not(:disabled):not([aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-white));
+  border-color: color-mix(in srgb, var(--color-accent) 80%, var(--color-ink));
+}
+
+.icon-button:focus-visible {
+  outline-offset: 3px;
+}
+
+.icon-button:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.94);
+}
+
+.icon-button:is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: 0.32;
+}
+
+.icon-button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+  transition: transform var(--duration-interaction) var(--ease-interaction);
+}
+
+.icon-button:is(:hover, :focus-visible):not(:disabled):not([aria-disabled="true"]) svg {
+  transform: scale(1.05);
+}
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -40,7 +89,12 @@
 }
 
 @media (forced-colors: active) {
+  .icon-button,
   .button {
     border-color: currentcolor;
+  }
+
+  .icon-button:is(:hover, :focus-visible):not(:disabled):not([aria-disabled="true"]) {
+    border-color: Highlight;
   }
 }

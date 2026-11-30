@@ -17,6 +17,7 @@ export interface ProjectCover {
 }
 
 export interface ProjectShowcase {
+  accentColor: `#${string}`
   label: string
   tags: readonly string[]
   note?: string

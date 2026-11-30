@@ -23,6 +23,6 @@
 
 a:focus-visible,
 button:focus-visible {
-  outline: 3px solid var(--color-ink);
+  outline: 3px solid var(--color-accent-strong);
   outline-offset: 4px;
 }

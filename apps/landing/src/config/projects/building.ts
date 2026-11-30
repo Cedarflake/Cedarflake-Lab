@@ -41,6 +41,7 @@ export const buildingProjectEntries = [
     presentation: "catalog",
     section: "building",
     showcase: {
+      accentColor: "#75CBFF",
       label: "Local photo library",
       tags: ["Windows", "Flutter", "Rust"],
       cover: {
@@ -58,7 +59,7 @@ export const buildingProjectEntries = [
       kind: "live",
       url: "https://u.i0c.cc",
     },
-    updatedAt: "2026-08-20T00:40:54+08:00",
+    updatedAt: "2026-11-30T21:36:12+08:00",
     summary:
       "A self-hosted redirect project exploring routing rules, edge runtimes, and traffic analytics.",
     label: "Personal redirect system",
@@ -67,14 +68,15 @@ export const buildingProjectEntries = [
     presentation: "catalog",
     section: "building",
     showcase: {
+      accentColor: "#9F75FF",
       label: "Personal redirect system",
       note: "Live link opens the administrator sign-in",
       tags: ["Next.js", "Multi-provider", "Plugins"],
       cover: {
         src: "/covers/nami.png",
-        alt: "Nami configuration console sign-in screen",
+        alt: "Nami analytics console with traffic statistics and trends",
         width: 1600,
-        height: 900,
+        height: 848,
       },
     },
   },
@@ -102,6 +104,7 @@ export const buildingProjectEntries = [
     presentation: "catalog",
     section: "building",
     showcase: {
+      accentColor: "#8AA692",
       label: "Personal status project",
       note: "In development",
       tags: ["Next.js", "Turso", "Privacy-first"],
@@ -125,6 +128,7 @@ export const buildingProjectEntries = [
     presentation: "catalog",
     section: "building",
     showcase: {
+      accentColor: "#A4EFFF",
       label: "Interactive playground",
       tags: ["React", "WebGL", "Component demo"],
       cover: {

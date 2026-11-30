@@ -15,6 +15,7 @@ export const featuredProjectEntries = [
     presentation: "featured",
     section: "featured",
     showcase: {
+      accentColor: "#7DD3FC",
       label: "Interface study",
       note: "Unofficial study recreation",
       tags: ["React", "Motion", "Vite"],
@@ -40,6 +41,7 @@ export const featuredProjectEntries = [
     presentation: "featured",
     section: "featured",
     showcase: {
+      accentColor: "#C3B36F",
       label: "Playable experiment",
       tags: ["React Three Fiber", "Three.js", "Game"],
       cover: {
@@ -64,6 +66,7 @@ export const featuredProjectEntries = [
     presentation: "featured",
     section: "featured",
     showcase: {
+      accentColor: "#F9A8D4",
       label: "Motion experiment",
       note: "Unofficial technical demo",
       tags: ["React", "GSAP", "Motion"],

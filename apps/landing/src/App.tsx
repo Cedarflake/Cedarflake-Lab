@@ -36,7 +36,7 @@ export function App() {
         <BauhausPoster />
 
         <section
-          className="page-section"
+          className="page-section page-section--featured"
           id={siteConfig.sections.featured.id}
           tabIndex={-1}
           aria-labelledby={siteConfig.sections.featured.heading.titleId}

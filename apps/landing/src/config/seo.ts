@@ -8,7 +8,7 @@ export const seoConfig = {
   title: "Cedarflake Lab — Apps, Developer Tools, and Experiments",
   description:
     "A personal collection of software projects by Cedarflake: applications, reusable components, interface studies, and visual experiments.",
-  themeColor: "#fffafa",
+  themeColor: "#ffffff",
   robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   socialImage: {
     src: "/favicon.png",

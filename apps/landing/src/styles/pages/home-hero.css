@@ -17,7 +17,7 @@
 .hero__edition {
   max-width: 200px;
   padding-left: 22px;
-  border-left: 3px solid var(--color-ink);
+  border-left: 3px solid var(--color-red);
   font-size: 0.875rem;
   font-weight: 650;
   line-height: 1.65;
@@ -89,7 +89,7 @@
   line-height: 1.12;
 }
 .hero__manifesto span {
-  color: var(--color-red);
+  color: var(--color-coral-display);
 }
 .hero__description {
   max-width: 410px;
@@ -98,6 +98,7 @@
   line-height: 1.65;
 }
 .hero__explore {
+  --color-selection-text: var(--color-yellow);
   display: flex;
   min-height: 64px;
   align-items: center;
@@ -110,10 +111,12 @@
   font-size: 0.875rem;
   font-weight: 700;
   transition:
-    background 180ms ease,
-    color 180ms ease;
+    background-color var(--duration-interaction) var(--ease-interaction),
+    color var(--duration-interaction) var(--ease-interaction);
 }
-.hero__explore:hover {
+.hero__explore:hover,
+.hero__explore:focus-visible {
+  --color-selection-text: var(--color-ink);
   background: var(--color-yellow);
   color: var(--color-ink);
 }
@@ -123,7 +126,8 @@
   line-height: 1;
   transition: transform 350ms ease;
 }
-.hero__explore:hover .hero__explore-symbol {
+.hero__explore:hover .hero__explore-symbol,
+.hero__explore:focus-visible .hero__explore-symbol {
   transform: rotate(90deg);
 }
 .hero__colophon {
@@ -131,7 +135,7 @@
   align-items: center;
   gap: 28px;
   min-height: 72px;
-  border-top: 1px solid var(--color-ink);
+  border-top: 1px solid var(--border-soft);
 }
 .hero__colophon-label {
   font-size: 0.875rem;

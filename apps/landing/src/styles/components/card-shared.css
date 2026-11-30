@@ -77,49 +77,4 @@
 .project-action {
   position: relative;
   z-index: 2;
-  display: inline-grid;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  place-items: center;
-  border: 1px solid var(--border-subtle);
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-ink);
-  line-height: 0;
-  transition:
-    background 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
-}
-
-.project-action:hover,
-.project-action:focus-visible {
-  background: var(--color-yellow);
-  color: var(--color-ink);
-}
-
-.project-action:focus-visible {
-  outline-offset: -2px;
-}
-
-.project-action:active {
-  transform: scale(0.94);
-}
-
-.project-action svg {
-  width: 20px;
-  height: 20px;
-  transition: transform 180ms ease;
-}
-
-.project-action:hover svg,
-.project-action:focus-visible svg {
-  transform: scale(1.05);
-}
-
-@media (forced-colors: active) {
-  .project-action {
-    border: 1px solid currentcolor;
-  }
 }
