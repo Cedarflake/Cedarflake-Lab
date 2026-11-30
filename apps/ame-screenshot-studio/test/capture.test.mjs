@@ -59,7 +59,7 @@ for (const replacement of [
 
 test("capture rejects a replaced sandbox session before executing commands", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "ame-session-"))
-  const sessionPath = path.join(root, "environment", "session.json")
+  const sessionPath = path.join(root, "sandbox", "session.json")
   const oldId = "11111111-1111-1111-1111-111111111111"
   const newId = "22222222-2222-2222-2222-222222222222"
   const execute = async (_file, args) => {

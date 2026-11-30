@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url"
 import { spawnSync } from "node:child_process"
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const directories = ["src", "web", "scripts", "test", "github"]
+const directories = ["src", "web", "scripts", "test", "tools/showcase"]
 const files = ["server.mjs"]
 for (const directory of directories) {
   for (const entry of await readdir(path.join(root, directory), { withFileTypes: true })) {

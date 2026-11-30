@@ -5,6 +5,7 @@
 """Prepare a separately versioned collection from individually admitted official images."""
 import argparse
 import json
+import os
 import re
 import signal
 import sys
@@ -16,7 +17,7 @@ from library_media import CC0, FOLDERS, POLICY, Rejected, admit, dated_copy, dec
 from library_network import OfficialClient, SourceDenied, StopController, Stopped
 from library_storage import BudgetExceeded, Storage, collection_lock, sha256
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get("STUDIO_DATA_DIR") or Path(__file__).resolve().parents[1] / "workspace").resolve()
 API = "https://collectionapi.metmuseum.org/public/collection"
 TOPICS = tuple(topic for topic in FOLDERS if topic != "art")
 

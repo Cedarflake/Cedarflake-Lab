@@ -1,21 +1,21 @@
 # 资料集准备工具
 
-新版只写入 Studio 下的 collections/<集合版本>，不会写入现有 library，也不会读取旧集合的图片字节。四个职责文件分别负责命令入口、官方请求与传输预算、图像/日期转换、存储/恢复。
+新版只写入 Studio 下的 workspace/collections/<集合版本>，不会写入现有 workspace/library，也不会读取旧集合的图片字节。四个职责文件分别负责命令入口、官方请求与传输预算、图像/日期转换、存储/恢复。
 
 ## 首次准备与扩充
 
 在仓库的 apps/ame-screenshot-studio 目录中执行：
 
 ~~~powershell
-uv run --script tools/prepare_library.py --collection 视觉收藏-v2 --seed library
+uv run --script tools/prepare_library.py --collection 视觉收藏-v2 --seed workspace/library
 ~~~
 
-旧 library/manifest.json 只提供候选 Met object ID 与来源引用。每个候选重新请求当前官方对象记录，确认该对象的 isPublicDomain=true 后重新下载 primaryImage；没有读取旧图片或以旧哈希代替官方字节。sources.json 格式的旧候选清单也可以作为 --seed 目录。
+旧 workspace/library/manifest.json 只提供候选 Met object ID 与来源引用。每个候选重新请求当前官方对象记录，确认该对象的 isPublicDomain=true 后重新下载 primaryImage；没有读取旧图片或以旧哈希代替官方字节。sources.json 格式的旧候选清单也可以作为 --seed 目录。
 
 首轮结束并检查 status.json、issues.json 后，再执行：
 
 ~~~powershell
-uv run --script tools/prepare_library.py --collection 视觉收藏-v2 --seed library --expand
+uv run --script tools/prepare_library.py --collection 视觉收藏-v2 --seed workspace/library --expand
 ~~~
 
 首次运行时，uv 会安装脚本声明的 Python 依赖；缓存齐备后可添加 --offline。该参数只约束依赖获取，资料准备仍会访问明确准入的 Met 官方 HTTPS API 和图片端点。
@@ -25,7 +25,7 @@ uv run --script tools/prepare_library.py --collection 视觉收藏-v2 --seed lib
 实际可导入目录：
 
 ~~~text
-collections/视觉收藏-v2/images/
+workspace/collections/视觉收藏-v2/images/
   山川风景/
   花卉植物/
   动物与鸟类/
@@ -73,7 +73,7 @@ manifest.json 是已提交记录的导出索引；准备期间应参考 status.j
 默认版本内文件预算 35 GiB、累计 HTTP 响应体预算 40 GiB，可显式更改：
 
 ~~~powershell
-uv run --script tools/prepare_library.py --collection 视觉收藏-v2 --seed library --max-disk-gib 35 --max-network-gib 40
+uv run --script tools/prepare_library.py --collection 视觉收藏-v2 --seed workspace/library --max-disk-gib 35 --max-network-gib 40
 ~~~
 
 磁盘预算包含版本内图片、记录、证据及临时副本；原子替换需要新旧文件短暂同时存在。它按实际文件字节计数，不包含文件系统分配簇、目录和 NTFS 元数据。每次写入前检查容量与至少 16 MiB 空闲余量。
@@ -83,16 +83,16 @@ uv run --script tools/prepare_library.py --collection 视觉收藏-v2 --seed lib
 Ctrl+C 或创建该版本的 stop 文件会停止后续下载和提交：
 
 ~~~powershell
-New-Item -ItemType File 'collections/视觉收藏-v2/stop'
+New-Item -ItemType File 'workspace/collections/视觉收藏-v2/stop'
 ~~~
 
 网络连接/读取超时为 5 秒，等待退避时每 0.1 秒检查停止信号。启动恢复会先完整校验已提交文件。续跑前仅移除自己创建的 stop 信号文件，再执行原命令。当前实现是逐图片提交续跑；没有 HTTP Range 级部分文件续传，未完成的单张图片会重新下载并计入预算。
 
 ## 现有 90 张的处置
 
-原 library 下的 90 张继续保留，可用于已在进行的截图采集质量验证。它们没有被新版重新核验、迁移、替换或升级来源记录；不能因运行新版工具就称这 90 张已经完成新的来源核验。
+原 workspace/library 下的 90 张继续保留，可用于已在进行的截图采集质量验证。它们没有被新版重新核验、迁移、替换或升级来源记录；不能因运行新版工具就称这 90 张已经完成新的来源核验。
 
-对外展示使用新版 collections/视觉收藏-v2 中逐项通过并记录的图片。若复制到隔离客端，普通 Copy-Item 不保证保留创建时间，应按 records 中 dates 给目标副本设置 captured/created/modified，并检查日期后再导入。只调整目标副本，不回写原始来源或旧 90 张。
+对外展示使用新版 workspace/collections/视觉收藏-v2 中逐项通过并记录的图片。若复制到隔离客端，普通 Copy-Item 不保证保留创建时间，应按 records 中 dates 给目标副本设置 captured/created/modified，并检查日期后再导入。只调整目标副本，不回写原始来源或旧 90 张。
 
 ## 离线验证
 

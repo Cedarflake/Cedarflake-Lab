@@ -6,9 +6,10 @@ import { randomUUID } from "node:crypto"
 
 import { createCaptureService } from "./src/capture.mjs"
 import { createProject, normalizeProject, pngSize } from "./src/project.mjs"
+import { workspaceDirectory } from "./src/paths.mjs"
 
 const root = path.dirname(fileURLToPath(import.meta.url))
-const dataRoot = path.resolve(process.env.STUDIO_DATA_DIR || root)
+const dataRoot = workspaceDirectory(root)
 const port = Number(process.env.STUDIO_PORT || 4178)
 for (const dir of ["captures", "exports", "projects", "library", "logs"])
   await mkdir(path.join(dataRoot, dir), { recursive: true })

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { spawn } from "node:child_process"
 import { once } from "node:events"
-import { mkdtemp, readFile, rm } from "node:fs/promises"
+import { access, cp, mkdtemp, readFile, rm } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -13,9 +13,12 @@ const image = Buffer.from(
   "base64",
 )
 
-async function start(data) {
-  const child = spawn(process.execPath, [path.join(root, "server.mjs")], {
-    env: { ...process.env, STUDIO_DATA_DIR: data, STUDIO_PORT: "0" },
+async function start(data, source = root) {
+  const env = { ...process.env, STUDIO_PORT: "0" }
+  delete env.STUDIO_DATA_DIR
+  if (data) env.STUDIO_DATA_DIR = data
+  const child = spawn(process.execPath, [path.join(source, "server.mjs")], {
+    env,
     windowsHide: true,
     stdio: ["ignore", "pipe", "pipe"],
   })
@@ -97,5 +100,33 @@ test("moved workspace retains imported captures and saved scenes across restart"
   } finally {
     if (server) await server.stop()
     await rm(data, { recursive: true, force: true })
+  }
+})
+
+test("default workspace keeps imported files outside application source", async () => {
+  const bundle = await mkdtemp(path.join(os.tmpdir(), "ame-studio-default-"))
+  let server
+  try {
+    await cp(path.join(root, "server.mjs"), path.join(bundle, "server.mjs"))
+    await cp(path.join(root, "src"), path.join(bundle, "src"), { recursive: true })
+    server = await start(undefined, bundle)
+    const imported = await fetch(server.origin + "/api/import", {
+      method: "POST",
+      headers: { Origin: server.origin },
+      body: image,
+    })
+    assert.equal(imported.status, 201)
+    const capture = await imported.json()
+    assert.deepEqual(await readFile(path.join(bundle, "workspace/captures", capture.id)), image)
+    await assert.rejects(access(path.join(bundle, "captures")), { code: "ENOENT" })
+    await server.stop()
+    server = await start(undefined, bundle)
+    assert.deepEqual(
+      Buffer.from(await (await fetch(server.origin + "/captures/" + capture.id)).arrayBuffer()),
+      image,
+    )
+  } finally {
+    if (server) await server.stop()
+    await rm(bundle, { recursive: true, force: true })
   }
 })

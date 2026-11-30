@@ -1,24 +1,25 @@
 $ErrorActionPreference = 'Stop'
-$studioRoot = Split-Path -Parent $PSScriptRoot
-$sessionFile = Join-Path $studioRoot 'environment\session.json'
+$studioRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$dataRoot = if ($env:STUDIO_DATA_DIR) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($env:STUDIO_DATA_DIR) } else { Join-Path $studioRoot 'workspace' }
+$sessionFile = Join-Path $dataRoot 'sandbox\session.json'
 if (Test-Path -LiteralPath $sessionFile) { throw 'A Studio session record exists; inspect it before starting another.' }
-foreach ($inputFile in @('runtime\app\cedarflake_ame.exe', 'capture\out\ame-capture.exe')) {
-    if (-not (Test-Path -LiteralPath (Join-Path $studioRoot $inputFile) -PathType Leaf)) {
+foreach ($inputFile in @((Join-Path $dataRoot 'runtime\app\cedarflake_ame.exe'), (Join-Path $studioRoot 'capture\out\ame-capture.exe'))) {
+    if (-not (Test-Path -LiteralPath $inputFile -PathType Leaf)) {
         throw "Required Studio input is missing: $inputFile"
     }
 }
-if (-not (Test-Path -LiteralPath (Join-Path $studioRoot 'library\images') -PathType Container)) {
-    throw 'Prepared images are missing: library\images'
+if (-not (Test-Path -LiteralPath (Join-Path $dataRoot 'library\images') -PathType Container)) {
+    throw 'Prepared images are missing: workspace/library/images'
 }
-foreach ($outputDirectory in @('environment\state', 'captures')) {
-    New-Item -ItemType Directory -Path (Join-Path $studioRoot $outputDirectory) -Force | Out-Null
+foreach ($outputDirectory in @('sandbox\state', 'captures')) {
+    New-Item -ItemType Directory -Path (Join-Path $dataRoot $outputDirectory) -Force | Out-Null
 }
 $entries = @(
-    @{Host=(Join-Path $studioRoot 'runtime\app');Guest='C:\AmeApp';ReadOnly='true'},
-    @{Host=(Join-Path $studioRoot 'library\images');Guest='C:\Image Library';ReadOnly='true'},
-    @{Host=(Join-Path $studioRoot 'environment');Guest='C:\StudioControl';ReadOnly='true'},
-    @{Host=(Join-Path $studioRoot 'environment\state');Guest='C:\StudioState';ReadOnly='false'},
-    @{Host=(Join-Path $studioRoot 'captures');Guest='C:\StudioCaptures';ReadOnly='false'},
+    @{Host=(Join-Path $dataRoot 'runtime\app');Guest='C:\AmeApp';ReadOnly='true'},
+    @{Host=(Join-Path $dataRoot 'library\images');Guest='C:\Image Library';ReadOnly='true'},
+    @{Host=$PSScriptRoot;Guest='C:\StudioControl';ReadOnly='true'},
+    @{Host=(Join-Path $dataRoot 'sandbox\state');Guest='C:\StudioState';ReadOnly='false'},
+    @{Host=(Join-Path $dataRoot 'captures');Guest='C:\StudioCaptures';ReadOnly='false'},
     @{Host=(Join-Path $studioRoot 'capture\out');Guest='C:\StudioCaptureTool';ReadOnly='true'}
 )
 $folders = ($entries | ForEach-Object {

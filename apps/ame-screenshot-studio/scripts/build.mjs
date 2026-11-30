@@ -19,10 +19,10 @@ for (const file of [
   "server.mjs",
   "README.md",
   "package.json",
-  "environment/start.ps1",
-  "environment/guest-start.ps1",
-  "environment/capture.ps1",
-  "github/render-showcase.mjs",
+  "tools/sandbox/start.ps1",
+  "tools/sandbox/guest-start.ps1",
+  "tools/sandbox/capture.ps1",
+  "tools/showcase/render-showcase.mjs",
 ]) {
   await mkdir(path.dirname(path.join(output, file)), { recursive: true })
   await cp(path.join(root, file), path.join(output, file))

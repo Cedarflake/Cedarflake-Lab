@@ -21,8 +21,8 @@ The optimized x64 binary is written to out\ame-capture.exe. The build is serial 
 ~~~powershell
 & .\out\ame-capture.exe enumerate
 & .\out\ame-capture.exe geometry 0x123456
-& .\out\ame-capture.exe capture 0x123456 '..\captures\gallery.png'
-& .\out\ame-capture.exe capture 0x123456 '..\captures\gallery.png' --timeout-ms 12000
+& .\out\ame-capture.exe capture 0x123456 '..\workspace\captures\gallery.png'
+& .\out\ame-capture.exe capture 0x123456 '..\workspace\captures\gallery.png' --timeout-ms 12000
 & .\out\ame-capture.exe self-test 'out\self-test.png'
 ~~~
 
@@ -35,7 +35,7 @@ $selected = & .\out\ame-capture.exe enumerate | ConvertFrom-Json |
   Where-Object { $_.process -ieq 'cedarflake_ame.exe' -and $_.started -ne '0' } |
   Select-Object -First 1
 if (-not $selected) { throw 'No Ame window is available.' }
-& .\out\ame-capture.exe capture-ame $selected.id $selected.pid $selected.started '..\captures\gallery.png'
+& .\out\ame-capture.exe capture-ame $selected.id $selected.pid $selected.started '..\workspace\captures\gallery.png'
 ~~~
 
 capture-ame uses the exact command signature `capture-ame HWND PID STARTED output.png [--timeout-ms 8000]`. Keep started as a string in JavaScript; converting FILETIME to a Number loses precision. It retains a process handle for the whole operation and checks HWND ownership, process liveness, creation FILETIME, and the case-insensitive executable basename cedarflake_ame.exe before creating the capture item, during capture, and immediately before publishing the encoded PNG. A stale selection or another executable fails without publishing a PNG. This identifies an explicitly selected running process; it does not authenticate the executable's publisher or file contents.
@@ -43,7 +43,7 @@ capture-ame uses the exact command signature `capture-ame HWND PID STARTED outpu
 capture-ame copies only the visible client area. Ame's custom titlebar is inside that area and is retained. The generic capture command keeps the full WGC frame for explicitly selected fixtures and pixel comparisons; Studio's Ame capture route must use capture-ame. Both commands write one JSON result:
 
 ~~~json
-{"path":"..\\captures\\gallery.png","width":1584,"height":892,"dpi":96,"format":"png","colorSpace":"sRGB","area":"client","sourceWidth":1586,"sourceHeight":894,"crop":{"x":1,"y":1,"width":1584,"height":892},"geometry":{"windowBounds":[93,100,1693,1000],"frameBounds":[100,100,1686,994],"clientBounds":[101,101,1685,993],"dpi":96,"visibleFrameBorder":1}}
+{"path":"..\\workspace\\captures\\gallery.png","width":1584,"height":892,"dpi":96,"format":"png","colorSpace":"sRGB","area":"client","sourceWidth":1586,"sourceHeight":894,"crop":{"x":1,"y":1,"width":1584,"height":892},"geometry":{"windowBounds":[93,100,1693,1000],"frameBounds":[100,100,1686,994],"clientBounds":[101,101,1685,993],"dpi":96,"visibleFrameBorder":1}}
 ~~~
 
 The example geometry is illustrative. width and height always match the saved PNG. sourceWidth and sourceHeight report the original WGC ContentSize; crop is the exact copied rectangle in source pixels. The geometry command reads only the requested HWND geometry and creates no capture session. Its rectangles use physical screen coordinates under per-monitor DPI awareness v2; visibleFrameBorder is the DWM-reported border width, or null when unsupported. It is evidence only and never becomes a guessed trim.

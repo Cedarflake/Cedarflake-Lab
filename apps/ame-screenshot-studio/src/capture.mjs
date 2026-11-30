@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises"
 import { spawn } from "node:child_process"
 import { randomUUID } from "node:crypto"
 
+import { workspaceDirectory } from "./paths.mjs"
+
 function run(file, args, timeout = 20000) {
   return new Promise((resolve, reject) => {
     const child = spawn(file, args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] })
@@ -32,7 +34,7 @@ function run(file, args, timeout = 20000) {
   })
 }
 
-export function createCaptureService(root, dataRoot = root, execute = run) {
+export function createCaptureService(root, dataRoot = workspaceDirectory(root), execute = run) {
   const helper = path.join(root, "capture", "out", "ame-capture.exe")
   const wsb = process.env.LOCALAPPDATA
     ? path.join(process.env.LOCALAPPDATA, "Microsoft", "WindowsApps", "wsb.exe")
@@ -42,7 +44,7 @@ export function createCaptureService(root, dataRoot = root, execute = run) {
   async function session() {
     try {
       const value = JSON.parse(
-        await readFile(path.join(dataRoot, "environment", "session.json"), "utf8"),
+        await readFile(path.join(dataRoot, "sandbox", "session.json"), "utf8"),
       )
       if (value.purpose !== "ame-screenshot-studio" || !/^[0-9a-f-]{36}$/.test(value.id))
         return null

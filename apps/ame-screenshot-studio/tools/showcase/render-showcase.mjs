@@ -5,13 +5,16 @@ import { fileURLToPath } from "node:url"
 import { spawn } from "node:child_process"
 import { createHash } from "node:crypto"
 
-import { markPath } from "../web/brand.mjs"
+import { markPath } from "../../web/brand.mjs"
+import { workspaceDirectory } from "../../src/paths.mjs"
 
-const outputDirectory = path.dirname(fileURLToPath(import.meta.url))
-const studioDirectory = path.dirname(outputDirectory)
-const project = JSON.parse(
-  await readFile(path.join(studioDirectory, "projects/store.json"), "utf8"),
-)
+const studioDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
+const dataDirectory = workspaceDirectory(studioDirectory)
+const outputDirectory = path.join(dataDirectory, "exports", "github")
+const renderDirectory = path.join(dataDirectory, "cache", "showcase")
+await mkdir(outputDirectory, { recursive: true })
+await mkdir(renderDirectory, { recursive: true })
+const project = JSON.parse(await readFile(path.join(dataDirectory, "projects/store.json"), "utf8"))
 const width = 2400
 const height = 2240
 const panels = [
@@ -184,7 +187,7 @@ async function render(configuration) {
 
 const configuration = { width, height, markPath, panels }
 const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Ame GitHub showcase</title><style>html,body{margin:0;background:#eaf3ff}canvas{display:block;width:100%;height:auto}</style><canvas aria-label="Ame gallery, viewer, search, albums, duplicates, and file organization"></canvas><script>(${render.toString()})(${JSON.stringify(configuration)}).catch(error=>fetch('/failed',{method:'POST',body:error.stack}))</script></html>`
-await writeFile(path.join(outputDirectory, "showcase.html"), html, "utf8")
+await writeFile(path.join(renderDirectory, "showcase.html"), html, "utf8")
 const files = new Set(panels.map((panel) => panel.file))
 const outputs = new Set(["ame-showcase.png", "ame-showcase.webp", "readme-size-check.png"])
 let finish
@@ -204,7 +207,7 @@ const server = http.createServer(async (request, response) => {
       const name = request.url.slice("/captures/".length)
       if (!files.has(name)) throw new Error("Unknown source")
       response.writeHead(200, { "Content-Type": "image/png" })
-      response.end(await readFile(path.join(studioDirectory, "captures", name)))
+      response.end(await readFile(path.join(dataDirectory, "captures", name)))
       return
     }
     if (request.method === "POST") {
@@ -242,7 +245,7 @@ const server = http.createServer(async (request, response) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve))
 const address = `http://127.0.0.1:${server.address().port}`
 const browser = "C:/Program Files/Google/Chrome/Application/chrome.exe"
-const profile = path.join(outputDirectory, ".render-profile")
+const profile = path.join(renderDirectory, "browser-profile")
 await mkdir(profile, { recursive: true })
 const child = spawn(
   browser,
