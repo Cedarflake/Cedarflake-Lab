@@ -2,7 +2,7 @@
 
 A dreamcore 3D driving game built with React 19, TypeScript, Vite, Three.js, React Three Fiber, Drei, and Zustand.
 
-Drive an endless, curving desert highway through empty buildings, roofless colonnades, dry pools, dunes, and floating dream relics. Memory shards, signal boost gates, and checkpoints mark exits that never arrive.
+Drive a fastback along an endless desert highway at twilight. A few motel windows still glow under the oversized moon. Beyond the power lines, stairs lead to a door in the sky. Memory shards, signal boost gates, and checkpoints mark exits that never arrive.
 
 Play online: [https://4po7.test.i0c.cc/](https://4po7.test.i0c.cc/)
 
@@ -69,6 +69,8 @@ Install Chromium once with `pnpm --filter liminal-drift exec playwright install 
 `vehicle.ts` integrates velocity and heading at 120 Hz with limited tire grip. `solidCollision.ts` sweeps the vehicle footprint against oriented boxes, separates contacts, and removes inward velocity while preserving sliding. Damage cooldowns never disable physical blocking. `drivingSimulation.ts` owns contacts, route projection, checkpoint crossings, and drift events. The follow camera preserves the car's facing direction while reversing.
 
 `environment.ts` streams a 15 × 15 grid of 56 m world tiles around the vehicle in every direction. Buildings, ruins, pools, and rocks share their placement data with solid colliders; decorative facade parts use instanced meshes. Dunes sit on a continuous ground plane. Ground, sky, and fog meet beyond visibility, and tile recycling happens outside it. Roadside signs, graves, and frames also register their model bounds as colliders. Low-integrity picture jumps keep the frame grounded outside the guardrail and move its colliders in the same frame. Eyes use world anchors distributed around the vehicle at different elevations, independent of the road's centerline.
+
+`TwilightSky.tsx` keeps the moon and ridges fixed to the horizon while clouds drift on the simulation clock. The road texture repeats by distance along the curve, and sand repeats in world coordinates. `desertStructures.ts` builds the motel, apartment blocks, arcades, stairways, and empty pools. The coupe, utility lines, signs, gravestones, and hazard models use local geometry. Sign lettering uses the bundled Space Grotesk font.
 
 ## Interface
 

@@ -14,7 +14,7 @@ import {
 } from "../src/game/environment"
 import { createObstacleAt } from "../src/game/generation"
 import { clamp } from "../src/game/number"
-import { createRoadRibbon } from "../src/game/roadGeometry"
+import { createGuardrail, createRoadRibbon } from "../src/game/roadGeometry"
 import { createRoadWorld } from "../src/game/roadWorld"
 import { resolveRearRoadVisibility } from "../src/game/roadVisibility"
 import { createSceneryColliders } from "../src/game/sceneryCollision"
@@ -93,7 +93,7 @@ assert.equal(firstTurnDirections.size, 2, "The first turn must vary between left
 assert(firstTurnStarts.size >= 8, "First bends must not always start at the same station")
 const generatedSeeds = new Set(Array.from({ length: 8 }, createRoadSeed))
 assert.equal(generatedSeeds.size, 8, "New runs must receive fresh seeds")
-for (let s = 0; s < 900; s += roadChunkLength) {
+for (let s = -roadChunkLength; s < 900; s += roadChunkLength) {
   const a = createRoadRibbon(road, s, [-7.8, 7.8], 0)
   const b = createRoadRibbon(road, s + roadChunkLength, [-7.8, 7.8], 0)
   const pa = a.getAttribute("position")
@@ -104,6 +104,32 @@ for (let s = 0; s < 900; s += roadChunkLength) {
     near(pa.getX(pa.count - 2 + side) + originA.x, pb.getX(side) + originB.x, 0.00002)
     near(pa.getZ(pa.count - 2 + side) + originA.z, pb.getZ(side) + originB.z, 0.00002)
   }
+  const uv = a.getAttribute("uv")
+  near(uv.getX(0), 0)
+  near(uv.getX(1), 1)
+  near(uv.getY(uv.count - 1) - b.getAttribute("uv").getY(0), 1)
+  const rail = createGuardrail(road, s)
+  const points = rail.getAttribute("position")
+  for (const side of [-1, 1]) {
+    for (const station of [s, s + roadChunkLength / 2, s + roadChunkLength]) {
+      const inner = road.atOffset(
+        station,
+        side * (trackConfig.barrierOffset - trackConfig.barrierHalfWidth),
+      )
+      let error = Infinity
+      for (let i = 0; i < points.count; i++) {
+        error = Math.min(
+          error,
+          Math.hypot(points.getX(i) + originA.x - inner.x, points.getZ(i) + originA.z - inner.z),
+        )
+      }
+      assert(
+        error < 0.00002,
+        "The folded rail must touch its collision surface on both sides of a bend",
+      )
+    }
+  }
+  rail.dispose()
   a.dispose()
   b.dispose()
 }
@@ -448,9 +474,22 @@ assert.equal(
 )
 const building = landscape.solids.find((box) => box.halfWidth > 6 && box.halfDepth > 3)
 assert(building)
-const testCar = { ...createVehicle(), x: building.x, z: building.z - 20, velocityZ: -50, speed: 50 }
-resolveSolidMovement(testCar, { x: building.x, z: building.z + 20, heading: 0 }, [building])
-assert(testCar.z > building.z, "A world building must physically block the car")
+for (const facade of [building, { ...building, heading: 0 }]) {
+  const testCar = { ...createVehicle(), x: facade.x, z: facade.z - 20, velocityZ: -50, speed: 50 }
+  const result = resolveSolidMovement(testCar, { x: facade.x, z: facade.z + 20, heading: 0 }, [
+    facade,
+  ])
+  assert.equal(result.id, facade.id)
+  // Sliding along a rotated facade can take the car past the building center in world Z.
+  const distanceFromWall =
+    (testCar.x - facade.x) * Math.sin(facade.heading) +
+    (testCar.z - facade.z) * Math.cos(facade.heading) -
+    facade.halfDepth
+  assert(
+    distanceFromWall >= vehicleLateralExtent(Math.PI / 2 + facade.heading),
+    "A world building must physically block the entire car",
+  )
+}
 const arch = new Group()
 const postGeometry = new BoxGeometry(0.3, 3, 0.3)
 const lintelGeometry = new BoxGeometry(7, 0.3, 0.3)

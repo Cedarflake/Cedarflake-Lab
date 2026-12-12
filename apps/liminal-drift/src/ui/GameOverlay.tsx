@@ -77,7 +77,11 @@ export function GameOverlay() {
     resume()
   }, [playMusicFromGesture, resume])
 
+  const [dialogSnapshot, setDialogSnapshot] = useState<DialogSnapshot | null>(null)
+
   const handleRestart = useCallback(() => {
+    // A new world can keep the main thread busy past the dialog's exit timer.
+    setDialogSnapshot(null)
     playMusicFromGesture()
     restart()
   }, [playMusicFromGesture, restart])
@@ -90,16 +94,6 @@ export function GameOverlay() {
     status,
   })
   const gamepadStatusText = resolveGamepadStatusText(gamepadStatus)
-  const [dialogSnapshot, setDialogSnapshot] = useState<DialogSnapshot | null>(() =>
-    isDialogStatus(status)
-      ? {
-          gamepadStatusText,
-          hasNewBest,
-          stats,
-          status,
-        }
-      : null,
-  )
   const activeDialogSnapshot = isDialogStatus(status)
     ? {
         gamepadStatusText,
