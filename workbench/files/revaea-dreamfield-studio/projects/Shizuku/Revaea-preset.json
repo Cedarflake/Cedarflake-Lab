@@ -1,0 +1,81 @@
+{
+  "schema": "revaea-dream-field-preset",
+  "version": 6,
+  "visual": {
+    "hue": 322.9145728643216,
+    "saturation": 1.0,
+    "contrast": 1.0,
+    "optical_scale": 1.0,
+    "color_mode": "color",
+    "opacity": 1.0
+  },
+  "material": {
+    "type": "texture",
+    "strength": 1.0,
+    "scale": 0.99,
+    "seed": 42,
+    "asset_id": "builtin:watercolor"
+  },
+  "gradient": {
+    "palette": {
+      "c0": "#FFBDFE",
+      "c1": "#FFB6F5",
+      "c2": "#EAD8FF",
+      "c3": "#F75F9C",
+      "c4": "#E99BFF",
+      "c5": "#FA3BC2",
+      "c6": "#F12AA5",
+      "c7": "#C155F4",
+      "c8": "#912CEA"
+    },
+    "anchor_hue": 322.9145728643216,
+    "text_color": "#FF75F2"
+  },
+  "small_icon": {
+    "enabled": true,
+    "threshold": 32,
+    "strength": 0.65
+  },
+  "lettering": {
+    "enabled": false,
+    "text": "Cedarflake - Lab",
+    "family": "Bauhaus 93",
+    "style": "Regular",
+    "asset_id": null,
+    "size": 100.0,
+    "tracking": 0.0,
+    "gap": 20.0,
+    "color": "#FF7075",
+    "follow_logo": true
+  },
+  "preview": {
+    "background": "透明棋盘",
+    "pixel_size": null
+  },
+  "export": {
+    "formats": [
+      "SVG",
+      "PNG",
+      "WebP",
+      "ICO"
+    ],
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      40,
+      48,
+      64,
+      96,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "quality": 95,
+    "webp_lossless": true,
+    "webp_compat": true,
+    "opaque_background": "白色"
+  }
+}

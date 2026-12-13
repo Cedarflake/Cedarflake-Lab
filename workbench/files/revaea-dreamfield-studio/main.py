@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from core import (
@@ -26,7 +27,15 @@ from gradient import (
     validate_gradient,
     validate_text_color,
 )
-from lettering import LetteringSettings, compose_lettering, resolve_lettering_color, text_path
+from lettering import (
+    ORIGIN_DPI,
+    ORIGIN_HEIGHT,
+    SVG_NS,
+    LetteringSettings,
+    compose_lettering,
+    layout_wordmark,
+    resolve_lettering_color,
+)
 from PIL import Image, ImageChops, features
 from PySide6.QtCore import QEvent, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
@@ -73,6 +82,8 @@ from typography_panel import TypographyPanel
 APP_NAME = "Revaea Dream Field Studio"
 COMMON_SIZES = {16, 32, 48, 64, 128, 256, 512, 1024}
 COMMON_FORMATS = {"SVG", "PNG", "WebP", "ICO"}
+DARK_BACKGROUND = "#101115"
+LIGHT_BACKGROUND = "#F6F6F8"
 
 FORMAT_OPTIONS = [
     ("SVG", True),
@@ -84,6 +95,14 @@ FORMAT_OPTIONS = [
     ("TIFF", False),
     ("BMP", False),
 ]
+
+
+def canvas_color(mode, native_wordmark):
+    if mode == "dark":
+        return DARK_BACKGROUND
+    if mode == "light":
+        return "#FFFFFF" if native_wordmark else LIGHT_BACKGROUND
+    return None
 
 
 class HueStrip(QWidget):
@@ -205,8 +224,9 @@ class IconPreview(QWidget):
         self.svg_bytes = b""
         self.image = None
         self.renderer = QSvgRenderer(self)
-        self.background = "light"
+        self.background = "checker"
         self.pixel_size = None
+        self.show_canvas = False
         self.setMinimumSize(280, 260)
         self.setAccessibleName("图标实时预览")
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
@@ -256,13 +276,6 @@ class IconPreview(QWidget):
 
         area = self.rect().adjusted(10, 10, -10, -10)
 
-        if self.background == "dark":
-            painter.fillRect(area, QColor("#101115"))
-        elif self.background == "light":
-            painter.fillRect(area, QColor("#F6F6F8"))
-        else:
-            self.drawCheckerboard(painter, area)
-
         if not self.svg_bytes and self.image is None:
             return
 
@@ -277,6 +290,19 @@ class IconPreview(QWidget):
             width,
             height,
         )
+
+        canvas = target if self.show_canvas else area
+        color = canvas_color(self.background, self.show_canvas)
+        if color is not None:
+            painter.fillRect(canvas, QColor(color))
+        else:
+            painter.save()
+            painter.setClipRect(QRectF(canvas))
+            self.drawCheckerboard(painter, canvas)
+            painter.restore()
+        if self.show_canvas:
+            painter.setPen(self.palette().mid().color())
+            painter.drawRect(target.adjusted(-0.5, -0.5, 0.5, 0.5))
 
         if self.image is not None:
             painter.setRenderHint(QPainter.SmoothPixmapTransform, self.pixel_size is None)
@@ -412,8 +438,14 @@ class StudioWindow(QMainWindow):
         return super().eventFilter(watched, event)
 
     def showExportPanel(self):
+        self.refresh()
         self.tabs.setCurrentWidget(self.export_page)
         self.export_button.setFocus()
+
+    def showWordmarkWidth(self):
+        self.tabs.setCurrentIndex(2)
+        self.tabs.currentWidget().ensureWidgetVisible(self.typography.width_mode)
+        self.typography.width_mode.setFocus()
 
     def buildPreviewPanel(self):
         panel = QVBoxLayout()
@@ -422,10 +454,12 @@ class StudioWindow(QMainWindow):
         header = QHBoxLayout()
         header.addWidget(QLabel("背景"))
         self.background_combo = QComboBox()
-        self.background_combo.addItems(["深色背景", "浅色背景", "透明棋盘"])
-        self.background_combo.setCurrentIndex(1)
-        self.background_combo.setAccessibleName("预览背景")
-        self.background_combo.setToolTip("仅改变预览画布，不会为透明格式添加背景。")
+        self.background_combo.addItem("深色背景", "dark")
+        self.background_combo.addItem("浅色背景", "light")
+        self.background_combo.addItem("透明棋盘", "checker")
+        self.background_combo.setCurrentText("透明棋盘")
+        self.background_combo.setAccessibleName("画布和导出背景")
+        self.background_combo.setToolTip("深色和浅色背景会一起导出。选择透明棋盘可保留透明区域。")
         self.background_combo.currentIndexChanged.connect(self.backgroundChanged)
         header.addWidget(self.background_combo)
         header.addStretch()
@@ -933,7 +967,7 @@ class StudioWindow(QMainWindow):
         layout.addWidget(title)
 
         description = QLabel(
-            "可一次导出 SVG、PNG、WebP、AVIF、JPEG、ICO、TIFF、BMP。JPEG 和 BMP 会使用指定背景色。"
+            "导出时会保留所选背景。选择「透明棋盘」可导出透明图，JPEG 和 BMP 需指定底色。"
         )
         description.setWordWrap(True)
         layout.addWidget(description)
@@ -970,7 +1004,13 @@ class StudioWindow(QMainWindow):
             banner_sizes.addWidget(check, index // 3, index % 3)
         layout.addWidget(self.banner_sizes_widget)
 
-        size_buttons = QHBoxLayout()
+        self.edit_width_button = QPushButton("调整画布宽度…")
+        self.edit_width_button.clicked.connect(self.showWordmarkWidth)
+        layout.addWidget(self.edit_width_button)
+
+        self.size_buttons = QWidget()
+        size_buttons = QHBoxLayout(self.size_buttons)
+        size_buttons.setContentsMargins(0, 0, 0, 0)
 
         common_size_button = QPushButton("只选常用")
         common_size_button.clicked.connect(self.selectCommonSizes)
@@ -981,7 +1021,7 @@ class StudioWindow(QMainWindow):
         size_buttons.addWidget(all_size_button)
 
         size_buttons.addStretch()
-        layout.addLayout(size_buttons)
+        layout.addWidget(self.size_buttons)
 
         options = QGridLayout()
 
@@ -1003,26 +1043,44 @@ class StudioWindow(QMainWindow):
         self.webp_compat_check.setChecked(True)
         options.addWidget(self.webp_compat_check, 1, 0, 1, 3)
 
-        options.addWidget(QLabel("JPEG/BMP 背景"), 2, 0)
+        self.opaque_background_label = QLabel("JPEG/BMP 底色")
+        options.addWidget(self.opaque_background_label, 2, 0)
 
         self.opaque_background_combo = QComboBox()
         self.opaque_background_combo.setAccessibleName("JPEG 和 BMP 背景色")
-        self.opaque_background_combo.addItems(["白色", "黑色", "跟随预览"])
+        self.opaque_background_combo.addItem("白色", "#FFFFFF")
+        self.opaque_background_combo.addItem("黑色", DARK_BACKGROUND)
+        self.opaque_background_combo.addItem("浅灰色", LIGHT_BACKGROUND)
+        self.opaque_background_combo.currentIndexChanged.connect(self.updateExportSummary)
         options.addWidget(self.opaque_background_combo, 2, 1, 1, 2)
 
         layout.addLayout(options)
 
         return frame
 
-    def updateExportSummary(self):
+    def updateExportSummary(self, *_args, wordmark_width=None):
         if not hasattr(self, "export_summary"):
             return
         formats = self.selectedFormats()
-        sizes = self.selectedSizes()
-        lettering = self.typography.settings().enabled
-        self.size_heading.setText("标识宽度（高度按比例计算）" if lettering else "尺寸")
+        settings = self.typography.settings()
+        lettering = settings.enabled
+        native = lettering and settings.canvas_width is not None
+        transparent = self.background_combo.currentData() == "checker"
+        opaque_formats = [name for name in formats if name in ("JPEG", "BMP")]
+        needs_matte = transparent and bool(opaque_formats)
+        self.opaque_background_label.setVisible(needs_matte)
+        self.opaque_background_combo.setVisible(needs_matte)
+        sizes = [wordmark_width] if wordmark_width is not None else self.selectedSizes()
+        if native:
+            mode = "跟随内容" if settings.canvas_width == "auto" else "手动输入"
+            dimensions = f"{sizes[0]} × {ORIGIN_HEIGHT} px" if sizes else "请检查文字设置"
+            self.size_heading.setText(f"画布宽度 · {mode}    {dimensions}")
+        else:
+            self.size_heading.setText("标识宽度（高度按比例计算）" if lettering else "尺寸")
         self.icon_sizes_widget.setVisible(not lettering)
-        self.banner_sizes_widget.setVisible(lettering)
+        self.banner_sizes_widget.setVisible(lettering and not native)
+        self.size_buttons.setVisible(not native)
+        self.edit_width_button.setVisible(lettering)
         valid = (
             bool(formats)
             and (formats == ["SVG"] or bool(sizes))
@@ -1031,7 +1089,7 @@ class StudioWindow(QMainWindow):
         )
         self.export_button.setEnabled(valid)
         if self.font_error:
-            summary = "请在“文字”中修正字体或文字内容后再导出。"
+            summary = self.font_error
         elif self.texture_error:
             summary = "重新导入纹理或选择其他材质后再导出。"
         elif not formats:
@@ -1040,21 +1098,29 @@ class StudioWindow(QMainWindow):
             summary = "选择至少一个图片尺寸。"
         else:
             count = sum(1 if name in ("SVG", "ICO") else len(sizes) for name in formats)
-            summary = f"将生成 {count} 个文件 · 按格式存入子文件夹"
+            background = "透明背景" if transparent else self.background_combo.currentText()
+            if needs_matte:
+                matte = self.opaque_background_combo.currentText()
+                if formats == opaque_formats:
+                    background = f"{matte}背景"
+                else:
+                    background += f"（{'/'.join(opaque_formats)} 使用{matte}）"
+            summary = f"将生成 {count} 个文件 · {background} · 按格式分组"
             if lettering:
-                summary += "\n文字已转为轮廓；ICO 只导出图标。"
+                summary += "\n文字已转为轮廓。"
+                if "ICO" in formats:
+                    summary += "ICO 只导出图标。"
             if "ICO" in formats and not any(size <= 256 for size in sizes):
                 summary += "\nICO 使用 16–256 px 常用尺寸。"
             if "SVG" in formats and self.usesImageTexture():
                 summary += "\n图片纹理的 SVG 内含 1024 px 图标图像。"
         self.export_summary.setText(summary)
         self.webp_lossless_check.setEnabled("WebP" in formats)
-        self.webp_compat_check.setEnabled("WebP" in formats)
+        self.webp_compat_check.setEnabled("WebP" in formats and transparent)
         self.quality_spin.setEnabled(
             bool({"JPEG", "AVIF"}.intersection(formats))
             or ("WebP" in formats and not self.webp_lossless_check.isChecked())
         )
-        self.opaque_background_combo.setEnabled(bool({"JPEG", "BMP"}.intersection(formats)))
 
     def buildFormatGrid(self):
         layout = QGridLayout()
@@ -1110,22 +1176,30 @@ class StudioWindow(QMainWindow):
             and self.color_mode not in ("black", "white")
         )
 
-    def currentSvg(self, size=1024, master=False, compare=False):
-        settings = self.typography.settings()
-        if not settings.enabled:
-            return self.iconSvg(size, master=master, compare=compare)
+    def wordmarkLayout(self, settings, *, preview=False):
         font = self.font_library.resolve(
             settings.asset_id,
             settings.family,
             settings.style,
-            settings.size * 10,
+            settings.font_pixels,
             settings.tracking,
         )
-        path, canvas = text_path(settings, font)
-        icon_size = 1024 if master else max(16, math.ceil(size * 1000 / canvas[0]))
+        layout = layout_wordmark(settings, font)
+        if layout.width_error and not preview:
+            raise ValueError(layout.width_error)
+        return layout
+
+    def currentSvg(self, size=None, master=False, compare=False, *, layout=None):
+        settings = self.typography.settings()
+        if not settings.enabled:
+            return self.iconSvg(size or 1024, master=master, compare=compare)
+        layout = layout or self.wordmarkLayout(settings)
+        if size is None:
+            size = layout.width if settings.canvas_width is not None else 1024
+        icon_size = 1024 if master else max(16, math.ceil(size * layout.icon_side / layout.width))
         icon = self.iconSvg(icon_size, master=True, compare=compare)
         color = self.letteringColor()
-        svg, _ = compose_lettering(icon, settings, path, canvas, size, color, self.opacity)
+        svg, _ = compose_lettering(icon, settings, layout, size, color, self.opacity)
         return svg
 
     def letteringColor(self):
@@ -1195,7 +1269,8 @@ class StudioWindow(QMainWindow):
         self.preview.setPixelSize(self.preview_pixel_size)
         self.texture_error = ""
         self.font_error = ""
-        lettering_enabled = self.typography.settings().enabled
+        settings = self.typography.settings()
+        lettering_enabled = settings.enabled
         if self.usesImageTexture():
             try:
                 self.texture_library.load(self.texture_id)
@@ -1214,16 +1289,29 @@ class StudioWindow(QMainWindow):
                 self.vectorSvg(size, master=master, compare=self.compare_button.isChecked())
             )
 
+        output_width = None
+        width_error = ""
+        self.preview.show_canvas = False
         if lettering_enabled:
             try:
+                layout = self.wordmarkLayout(settings, preview=True)
+                width_error = layout.width_error
+                self.font_error = width_error
+                if settings.canvas_width is not None and not self.font_error:
+                    output_width = layout.width
+                    self.typography.showContentWidth(layout.width)
                 svg = self.currentSvg(
-                    size, compare=self.compare_button.isChecked() or bool(self.texture_error)
+                    self.preview_pixel_size,
+                    compare=self.compare_button.isChecked() or bool(self.texture_error),
+                    layout=layout,
                 )
+                self.preview.show_canvas = settings.canvas_width is not None
                 self.preview.setSvg(svg)
             except (OSError, ValueError) as error:
                 self.font_error = str(error)
                 self.preview.setSvg(self.vectorSvg(size, master=master, compare=True))
         self.typography.message.setText(self.font_error)
+        self.typography.message.setVisible(bool(self.font_error))
 
         solid = self.color_mode in ("black", "white")
         has_material = self.material != "none" and not solid
@@ -1248,9 +1336,11 @@ class StudioWindow(QMainWindow):
             + ("仅预览渐变" if self.compare_button.isChecked() else self.materialName())
             + ("（纯色模式已隐藏）" if solid and self.material != "none" else "")
         )
-        if self.typography.settings().enabled:
-            if self.font_error:
-                self.status.setText("文字标识暂不可用 · 请检查“文字”设置")
+        if lettering_enabled:
+            if width_error:
+                self.status.setText("画布过窄 · 暂按内容宽度预览")
+            elif self.font_error:
+                self.status.setText("请检查“文字”中的内容和画布宽度")
             else:
                 dimensions = self.preview.renderer.defaultSize()
                 self.status.setText(
@@ -1268,11 +1358,11 @@ class StudioWindow(QMainWindow):
         self.small_icon_strength_slider.setEnabled(self.small_icon_enabled)
         self.small_icon_strength_label.setEnabled(self.small_icon_enabled)
         self.updateMaterialThumbnails()
-        self.updateExportSummary()
+        self.updateExportSummary(wordmark_width=output_width)
 
-    def backgroundChanged(self, index):
-        modes = ["dark", "light", "checker"]
-        self.preview.setBackground(modes[index])
+    def backgroundChanged(self):
+        self.preview.setBackground(self.background_combo.currentData())
+        self.updateExportSummary()
 
     def hueChanged(self, value):
         self.hue = value
@@ -1403,7 +1493,7 @@ class StudioWindow(QMainWindow):
     def presetData(self):
         return {
             "schema": "revaea-dream-field-preset",
-            "version": 6,
+            "version": 7,
             "visual": {
                 "hue": float(self.hue),
                 "saturation": float(self.saturation),
@@ -1498,7 +1588,7 @@ class StudioWindow(QMainWindow):
         schema = data.get("schema")
         if schema not in (None, "revaea-dream-field-preset"):
             raise ValueError("这不是 Revaea Dream Field 预设。")
-        if data.get("version", 1) not in (1, 2, 3, 4, 5, 6):
+        if data.get("version", 1) not in (1, 2, 3, 4, 5, 6, 7):
             raise ValueError("这个方案使用了较新的格式，请使用支持该格式的 Studio 打开。")
 
         for section in (
@@ -1559,7 +1649,7 @@ class StudioWindow(QMainWindow):
         threshold = int(small.get("threshold", 32))
         if threshold not in (24, 32, 48):
             threshold = min((24, 32, 48), key=lambda value: abs(value - threshold))
-        background = preview.get("background", "深色背景")
+        background = preview.get("background", "透明棋盘")
         pixel_size = preview.get("pixel_size")
         preview_name = "完整预览" if not pixel_size else f"{int(pixel_size)} px"
         formats = set(export.get("formats", []))
@@ -1599,8 +1689,9 @@ class StudioWindow(QMainWindow):
             self.small_icon_threshold_combo.setCurrentText(f"≤ {threshold} px")
             self.small_icon_strength_slider.setValue(round(strength * 100))
 
-            if background in ("深色背景", "浅色背景", "透明棋盘"):
-                self.background_combo.setCurrentText(background)
+            self.background_combo.setCurrentText(
+                background if background in ("深色背景", "浅色背景") else "透明棋盘"
+            )
 
             index = self.preview_size_combo.findText(preview_name)
             if index >= 0:
@@ -1610,7 +1701,7 @@ class StudioWindow(QMainWindow):
                 for name, checkbox in self.format_checks.items():
                     checkbox.setChecked(checkbox.isEnabled() and name in formats)
 
-            if "sizes" in export:
+            if "sizes" in export and (not lettering.enabled or lettering.canvas_width is None):
                 for size, checkbox in self.activeSizeChecks().items():
                     checkbox.setChecked(size in sizes)
 
@@ -1618,8 +1709,11 @@ class StudioWindow(QMainWindow):
             self.webp_lossless_check.setChecked(bool(export.get("webp_lossless", True)))
             self.webp_compat_check.setChecked(bool(export.get("webp_compat", True)))
 
-            if opaque_background in ("白色", "黑色", "跟随预览"):
-                self.opaque_background_combo.setCurrentText(opaque_background)
+            if opaque_background == "跟随预览":
+                opaque_background = "浅灰色"
+            self.opaque_background_combo.setCurrentText(
+                opaque_background if opaque_background in ("黑色", "浅灰色") else "白色"
+            )
         finally:
             self.applying_preset = False
 
@@ -1639,6 +1733,12 @@ class StudioWindow(QMainWindow):
             checkbox.setChecked(True)
 
     def selectedSizes(self):
+        settings = self.typography.settings()
+        if settings.enabled and settings.canvas_width is not None:
+            try:
+                return [self.wordmarkLayout(settings).width]
+            except (OSError, ValueError):
+                return []
         return [size for size, checkbox in self.activeSizeChecks().items() if checkbox.isChecked()]
 
     def activeSizeChecks(self):
@@ -1692,23 +1792,39 @@ class StudioWindow(QMainWindow):
 
         return rendered
 
-    def opaqueBackground(self):
-        mode = self.opaque_background_combo.currentText()
+    def exportBackground(self):
+        settings = self.typography.settings()
+        native = settings.enabled and settings.canvas_width is not None
+        return canvas_color(self.background_combo.currentData(), native)
 
-        if mode == "黑色":
-            return 16, 17, 21
+    def exportSvg(self):
+        svg = self.currentSvg(master=True)
+        color = self.exportBackground()
+        if color is None:
+            return svg
+        root = ET.fromstring(svg)
+        x, y, width, height = root.attrib["viewBox"].split()
+        background = ET.Element(
+            f"{{{SVG_NS}}}rect",
+            id="canvas-background",
+            x=x,
+            y=y,
+            width=width,
+            height=height,
+            fill=color,
+        )
+        root.insert(1, background)
+        return ET.tostring(root, encoding="unicode")
 
-        if mode == "跟随预览":
-            if self.background_combo.currentIndex() == 0:
-                return 16, 17, 21
-            return 246, 246, 248
-
-        return 255, 255, 255
-
-    def flatten(self, image):
-        background = Image.new("RGBA", image.size, self.opaqueBackground() + (255,))
-        background.alpha_composite(image)
-        return background.convert("RGB")
+    def applyExportBackground(self, image, format_name):
+        color = self.exportBackground()
+        if color is None:
+            if format_name not in ("JPEG", "BMP"):
+                return image
+            color = self.opaque_background_combo.currentData()
+        background = Image.new("RGB", image.size, color)
+        background.paste(image, mask=image.getchannel("A"))
+        return background
 
     def cleanTransparentPixels(self, image):
         rgba = image.convert("RGBA")
@@ -1740,10 +1856,15 @@ class StudioWindow(QMainWindow):
                 raise RuntimeError("WebP 无损回读校验失败：编码后像素与源 RGBA 不一致。")
 
     def saveRaster(self, image, path, format_name):
+        image = self.applyExportBackground(image, format_name)
         quality = int(self.quality_spin.value())
+        settings = self.typography.settings()
+        metadata = {}
+        if settings.enabled and settings.canvas_width is not None:
+            metadata["dpi"] = (ORIGIN_DPI, ORIGIN_DPI)
 
         if format_name == "PNG":
-            image.save(path, "PNG", optimize=True)
+            image.save(path, "PNG", optimize=True, **metadata)
             return
 
         if format_name == "WebP":
@@ -1755,21 +1876,22 @@ class StudioWindow(QMainWindow):
             return
 
         if format_name == "JPEG":
-            self.flatten(image).save(
+            image.save(
                 path,
                 "JPEG",
                 quality=quality,
                 subsampling=0,
                 optimize=True,
+                **metadata,
             )
             return
 
         if format_name == "TIFF":
-            image.save(path, "TIFF", compression="tiff_deflate")
+            image.save(path, "TIFF", compression="tiff_deflate", **metadata)
             return
 
         if format_name == "BMP":
-            self.flatten(image).save(path, "BMP")
+            image.save(path, "BMP", **metadata)
             return
 
         raise ValueError(f"不支持的导出格式：{format_name}")
@@ -1807,7 +1929,9 @@ class StudioWindow(QMainWindow):
         if not ico_sizes:
             ico_sizes = [16, 32, 48, 64, 128, 256]
 
-        frames = [self.renderIconImage(size) for size in ico_sizes]
+        frames = [
+            self.applyExportBackground(self.renderIconImage(size), "ICO") for size in ico_sizes
+        ]
         frames[-1].save(
             path,
             "ICO",
@@ -1922,9 +2046,7 @@ class StudioWindow(QMainWindow):
             tasks.append(
                 (
                     path,
-                    lambda path=path: path.write_text(
-                        self.currentSvg(1024, master=True), encoding="utf-8"
-                    ),
+                    lambda path=path: path.write_text(self.exportSvg(), encoding="utf-8"),
                 )
             )
             messages.append("SVG × 1")

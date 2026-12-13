@@ -28,7 +28,7 @@ Active local workbench project.
 - Outlined SVG lettering that renders independently of installed fonts
 - Small-icon optimization
 - SVG, PNG, WebP, AVIF, JPEG, ICO, TIFF, and BMP export
-- Multi-size icon export
+- Multi-size icon export and content-aware wordmark widths
 - JSON preset save/load
 - File-by-file export progress with cancellation that retains completed files
 
@@ -41,21 +41,44 @@ Active local workbench project.
    Adjust strength and texture size; **换一组** changes the reproducible texture
    variation. **仅看渐变** temporarily hides the material in the preview without
    changing exports.
-3. Use the controls above the canvas to change the preview background or inspect a
-   raster output size. The background is preview-only, except when explicitly chosen
-   for JPEG/BMP export.
+3. Choose **背景** above the canvas. **浅色背景** and **深色背景** include the
+   displayed background in every export. **透明棋盘** keeps transparency where
+   supported. **查看** only changes the preview scale.
 4. In **文字**, enable **添加文字标识**, edit the title, and choose a local font or
-   **导入字体…**. Font names in the picker show their own typeface. Size and icon
-   spacing are percentages of the icon's height; tracking is a percentage of the
-   type size. **跟随 Logo 配色** keeps the text in the current Logo color family.
+   **导入字体…**. **画布宽度 → 跟随内容** adjusts the width as you type.
+   Choose **手动输入** to set an exact width. Icon spacing is a percentage of
+   the icon's height and tracking is a percentage of the type size.
+   **跟随 Logo 配色** keeps the text in the current Logo color family.
    Disable **添加文字标识** to return to an icon while retaining the text settings.
-5. In **导出**, select formats and sizes. The file count and export action remain
+5. In **导出**, select formats and check the output size. The file count and export action remain
    visible while scrolling. **停止导出** takes effect between files and retains
    files already written.
 
 Open and save presets with `Ctrl+O` and `Ctrl+S`; `Ctrl+E` opens export settings.
 The window supports sizes down to 860 × 620 logical pixels. Unfocused value controls
 pass the mouse wheel to their scroll panel; focus a control to change it by wheel.
+
+## Shizuku artwork
+
+Open the [Shizuku preset](projects/Shizuku/Revaea-preset.json) and export to
+`projects/Shizuku/icon` to reproduce the [transparent icons](projects/Shizuku/icon/).
+For the [white wordmark](projects/Shizuku/PNG/Cedarflake-wordmark-4127.png), enable
+**添加文字标识**, enter `Cedarflake - Shizuku` in Bauhaus 93 Regular, and select
+**跟随内容** and **浅色背景**. Choose PNG only and export to `projects/Shizuku`.
+The resulting canvas is 4127 × 600 px.
+
+## Export backgrounds
+
+New projects start with **透明棋盘**. Saved presets use their selected background
+for both preview and export, including older presets where it only affected the preview.
+To keep the original transparent output, select **透明棋盘** before exporting.
+
+- **浅色背景** uses white for fixed-height wordmarks and `#F6F6F8` for icons and
+  proportional wordmarks. **深色背景** uses `#101115` for every layout.
+- **透明棋盘** preserves alpha in PNG, WebP, AVIF, TIFF, SVG and ICO. JPEG and
+  BMP need a solid fill. Choose it under **导出 → JPEG/BMP 底色**.
+- The checkerboard and preview border never appear in exports. Opacity affects
+  the artwork only. SVG keeps the background in a separate rectangle behind the artwork.
 
 ## Gradient editing
 
@@ -108,7 +131,7 @@ the outer silhouette, opacity, and center cutout stay intact. Pure-black and
 pure-white modes temporarily hide materials; small-icon optimization attenuates them.
 
 Presets store only the texture's library ID and material parameters, not image bytes
-or the original file path. Versions 1–5 remain supported by the current version 6 format.
+or the original file path. Version 7 also opens presets from versions 1–6.
 A preset moved to another computer needs the same texture imported into that
 computer's Studio library. Missing or modified assets show a recovery message and
 block textured export until the image is reimported or another material is selected.
@@ -135,7 +158,7 @@ exports use the same resolved color. Unchecking the option freezes the current c
 choosing a color directly also switches to independent color. Recheck the option to
 resume following the Logo. Monochrome modes temporarily override both Logo and text.
 
-Version 6 presets store this choice and the palette's linked text color.
+Presets from version 6 onward store this choice and the palette's linked text color.
 Earlier presets using the old default text color
 become linked; custom text colors remain independent.
 
@@ -154,9 +177,22 @@ pauses wordmark export until corrected. Moving an editable preset to another com
 requires the matching system fonts or the same font imported into that Studio library.
 Older presets open in icon-only mode.
 
-Wordmarks use a transparent canvas with automatic width and fixed proportional padding.
-Raster size choices (512–4096 px, including 3500 and 3800 px) specify the complete
-wordmark's width; height is computed from the content. Filenames use
+The default wordmark follows the layout of `origin.clip`. The 600 px canvas holds
+a 360 px icon at (128, 119). At the default gap, the text begins at x = 584.
+At 100% size the type is 368 px. The Studio uses these measurements directly
+and does not need the original document.
+
+- **跟随内容** measures the actual glyph outlines and leaves 192 px on the right.
+  With Bauhaus 93 Regular, `Cedarflake - Grove` produces a 3800 × 600 px canvas.
+- **手动输入** changes the right margin while preserving the icon, text and height.
+  A width that would crop the text shows the minimum required width and pauses export.
+  Both modes support widths up to 16383 px. SVG and raster files use the same canvas.
+  PNG, JPEG, TIFF and BMP include 144 dpi metadata.
+- **等比多尺寸** retains the previous proportional layout with preset raster widths
+  from 512 to 4096 px. Existing wordmark presets open in this mode.
+
+The size selector above the preview only affects inspection. Version 7 presets retain
+the width mode and any manual width. Wordmark filenames use
 `Cedarflake-wordmark`. SVG text is exported as vector paths and requires no external
 font. An image material embeds the rendered icon alongside those paths, never the
 source texture or font. Pure-black/white, grayscale, and opacity affect the complete

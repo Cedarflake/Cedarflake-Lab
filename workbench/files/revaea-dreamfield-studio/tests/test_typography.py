@@ -297,7 +297,7 @@ class TypographyTests(unittest.TestCase):
         self.assertNotIn(str(source), content)
         self.assertNotIn("base64", content)
         self.assertEqual(preset["lettering"]["asset_id"], asset.id)
-        self.assertEqual(preset["version"], 6)
+        self.assertEqual(preset["version"], 7)
         expected = self.window.currentSvg()
         source.unlink()
         self.window.reset()
@@ -363,6 +363,118 @@ class TypographyTests(unittest.TestCase):
         self.panel.size_spin.setValue(70)
         self.assertNotEqual(spaced, self.window.currentSvg())
 
+    def test_light_native_wordmark_exports_white_across_the_full_canvas(self):
+        self.window.material_list.setCurrentItem(self.window.material_items["builtin:watercolor"])
+        self.panel.text_edit.setText("Cedarflake - Shizuku")
+        self.window.background_combo.setCurrentText("浅色背景")
+        self.window.refresh()
+        (width,) = self.window.selectedSizes()
+        self.window.writeExports(self.root, ["PNG", "SVG"], [width])
+        svg = (self.root / "SVG/Cedarflake-wordmark.svg").read_text(encoding="utf-8")
+        root = ET.fromstring(svg)
+        self.assertIsNotNone(root.find(f".//{{{SVG_NS}}}image"))
+        self.assertIsNotNone(root.find(f"{{{SVG_NS}}}path[@id='wordmark']"))
+        with Image.open(self.root / f"PNG/Cedarflake-wordmark-{width}.png") as png:
+            self.assertAlmostEqual(png.info["dpi"][0], 144, places=1)
+            for image in (png, render_svg(svg, (width, 600))):
+                self.assertEqual(image.size, (width, 600))
+                rgba = image.convert("RGBA")
+                self.assertEqual(rgba.getchannel("A").getextrema(), (255, 255))
+                for point in ((0, 0), (308, 299), (540, 300), (width - 1, 599)):
+                    self.assertEqual(rgba.getpixel(point), (255, 255, 255, 255))
+                self.assertNotEqual(rgba.getpixel((220, 300)), (255, 255, 255, 255))
+        self.window.background_combo.setCurrentText("透明棋盘")
+        self.assertNotIn("canvas-background", self.window.exportSvg())
+        self.assertEqual(self.window.renderImage(width).getpixel((0, 0))[3], 0)
+
+    def test_origin_canvas_follows_outlines_and_exports_at_600_px(self):
+        self.panel.text_edit.setText("Cedarflake - Grove")
+        self.window.refresh()
+        (width,) = self.window.selectedSizes()
+        self.assertEqual(self.panel.width_spin.value(), width)
+        self.assertTrue(self.panel.width_spin.isReadOnly())
+        self.assertEqual(self.window.preview.renderer.defaultSize().toTuple(), (width, 600))
+        if self.family == "Bauhaus 93":
+            self.assertEqual(width, 3800)
+        self.window.preview_size_combo.setCurrentText("128 px")
+        self.assertEqual(self.window.preview.renderer.defaultSize().width(), 128)
+        self.assertEqual(self.window.selectedSizes(), [width])
+        self.window.writeExports(self.root, ["PNG", "SVG"], [width])
+        root = ET.parse(self.root / "SVG/Cedarflake-wordmark.svg").getroot()
+        self.assertEqual((root.attrib["width"], root.attrib["height"]), (str(width), "600"))
+        with Image.open(self.root / f"PNG/Cedarflake-wordmark-{width}.png") as image:
+            self.assertEqual(image.size, (width, 600))
+            self.assertAlmostEqual(image.info["dpi"][0], 144, places=1)
+            logo = image.crop((0, 0, 500, 600))
+            self.assertEqual(logo.getchannel("A").getbbox(), (134, 124, 483, 473))
+            self.assertAlmostEqual(width - image.getchannel("A").getbbox()[2], 192, delta=2)
+        self.panel.text_edit.setText("Cedarflake - Shizuku")
+        self.window.refresh()
+        (longer,) = self.window.selectedSizes()
+        self.assertGreater(longer, width)
+        self.assertEqual(self.panel.width_spin.value(), longer)
+        if self.family == "Bauhaus 93":
+            self.assertEqual(longer, 4127)
+        image = self.window.renderImage(longer)
+        self.assertEqual(image.height, 600)
+        self.assertEqual(image.crop((0, 0, 500, 600)).tobytes(), logo.tobytes())
+        self.panel.tracking_spin.setValue(5)
+        self.assertGreater(self.window.selectedSizes()[0], longer)
+
+    def test_manual_width_changes_only_right_padding_and_rejects_clipping(self):
+        self.window.show()
+        self.window.tabs.setCurrentIndex(2)
+        self.app.processEvents()
+        (width,) = self.window.selectedSizes()
+        original = self.window.renderImage(width)
+        self.panel.width_mode.setCurrentText("手动输入")
+        spin = self.panel.width_spin
+        self.assertEqual(spin.value(), width)
+        spin.setFocus()
+        spin.selectAll()
+        QTest.keyClicks(spin, str(width + 153))
+        QTest.keyClick(spin, Qt.Key_Return)
+        self.window.refresh()
+        self.assertEqual(self.window.selectedSizes(), [width + 153])
+        self.assertEqual(self.window.preview.renderer.defaultSize().width(), width + 153)
+        padded = self.window.renderImage(width + 153)
+        self.assertEqual(padded.crop((0, 0, width, 600)).tobytes(), original.tobytes())
+        self.assertIsNone(padded.crop((width, 0, width + 153, 600)).getbbox())
+        saved = json.loads(json.dumps(self.window.presetData()))
+        spin.setValue(300)
+        self.window.refresh()
+        self.assertFalse(self.window.export_button.isEnabled())
+        self.assertIn("至少", self.panel.message.text())
+        self.assertIn(b'id="wordmark"', self.window.preview.svg_bytes)
+        with self.assertRaisesRegex(ValueError, "至少"):
+            self.window.currentSvg()
+        self.window.applyPresetData(saved)
+        self.assertTrue(self.window.export_button.isEnabled())
+        self.assertEqual(self.window.presetData(), saved)
+        self.panel.width_mode.setCurrentText("跟随内容")
+        self.window.refresh()
+        self.assertEqual(self.window.selectedSizes(), [width])
+
+    def test_old_wordmarks_keep_scaled_widths_and_icon_presets_allow_auto_width(self):
+        old = self.window.presetData()
+        old["version"] = 6
+        old["lettering"].pop("canvas_width")
+        old["lettering"]["gap"] = 20
+        old["export"]["sizes"] = [1024, 3500]
+        self.window.applyPresetData(old)
+        self.assertEqual(self.panel.width_mode.currentData(), "scaled")
+        self.assertEqual(self.window.selectedSizes(), [1024, 3500])
+        self.assertEqual(self.panel.gap_spin.value(), 20)
+        self.assertEqual(self.window.preview.renderer.defaultSize().width(), 1024)
+        old["lettering"]["enabled"] = False
+        old["export"]["sizes"] = [16, 48]
+        self.window.applyPresetData(old)
+        self.assertEqual(self.window.selectedSizes(), [16, 48])
+        self.panel.enabled_check.click()
+        self.window.refresh()
+        self.assertEqual(self.panel.width_mode.currentData(), "auto")
+        self.assertEqual(self.window.preview.renderer.defaultSize().height(), 600)
+
     def test_svg_and_png_contain_both_logo_and_outlined_text(self):
         svg = self.window.currentSvg(1024)
         root = ET.fromstring(svg)
@@ -381,9 +493,9 @@ class TypographyTests(unittest.TestCase):
         def y(design_y):
             return round(design_y / design_height * image.height)
 
-        self.assertGreater(image.getpixel((x(450), y(design_height / 2)))[3], 200)
-        self.assertEqual(image.getpixel((x(700), y(design_height / 2)))[3], 0)
-        text = image.crop((x(1400), 0, image.width, image.height))
+        self.assertGreater(image.getpixel((x(220), y(design_height / 2)))[3], 200)
+        self.assertEqual(image.getpixel((x(308), y(design_height / 2)))[3], 0)
+        text = image.crop((x(584), 0, image.width, image.height))
         self.assertIsNotNone(text.getchannel("A").getbbox())
         self.assertGreater(image.width, image.height * 3)
         direct = render_svg(svg, image.size)
@@ -496,6 +608,10 @@ class TypographyTests(unittest.TestCase):
             {"asset_id": "../font.ttf"},
             {"color": "url(file:///font)"},
             {"enabled": "yes"},
+            {"canvas_width": -20},
+            {"canvas_width": 20000},
+            {"canvas_width": True},
+            {"canvas_width": "invalid"},
         ):
             with self.subTest(changes=changes):
                 bad = saved | {"lettering": saved["lettering"] | changes}

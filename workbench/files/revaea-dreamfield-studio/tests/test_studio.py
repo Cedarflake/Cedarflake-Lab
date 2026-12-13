@@ -312,6 +312,70 @@ class StudioTests(unittest.TestCase):
                         ImageChops.difference(clean, actual).getbbox(alpha_only=False)
                     )
 
+    def test_selected_background_covers_icon_and_cutout_without_changing_artwork(self):
+        root = Path(self.texture_directory.name)
+        self.window.opacity_slider.setValue(60)
+        self.window.refresh()
+        source = self.window.renderImage(64)
+        self.assertEqual(self.window.background_combo.currentText(), "透明棋盘")
+        for mode, color in (
+            ("浅色背景", (246, 246, 248, 255)),
+            ("深色背景", (16, 17, 21, 255)),
+            ("透明棋盘", (0, 0, 0, 0)),
+        ):
+            with self.subTest(mode=mode):
+                self.window.background_combo.setCurrentText(mode)
+                self.window.writeExports(root, ["PNG", "SVG", "ICO"], [32, 64])
+                svg = (root / "SVG/Revaea.svg").read_text(encoding="utf-8")
+                self.assertEqual("canvas-background" in svg, mode != "透明棋盘")
+                rendered = main.render_svg(svg, 64)
+                with (
+                    Image.open(root / "PNG/Revaea-64.png") as png,
+                    Image.open(root / "ICO/Revaea.ico") as ico,
+                ):
+                    for image in (png, rendered, ico, ico.ico.getimage((32, 32))):
+                        rgba = image.convert("RGBA")
+                        self.assertEqual(rgba.getpixel((0, 0)), color)
+                        self.assertEqual(rgba.getpixel((rgba.width // 2, rgba.height // 2)), color)
+                    expected = Image.alpha_composite(Image.new("RGBA", source.size, color), source)
+                    self.assertEqual(png.convert("RGBA").tobytes(), expected.tobytes())
+        self.assertEqual(source.getpixel((0, 0))[3], 0)
+
+    def test_opaque_fallback_only_applies_to_transparent_canvas_and_survives_reload(self):
+        self.window.format_checks["JPEG"].setChecked(True)
+        self.window.opaque_background_combo.setCurrentText("黑色")
+        self.assertIn("JPEG 使用黑色", self.window.export_summary.text())
+        self.window.background_combo.setCurrentText("浅色背景")
+        saved = self.window.presetData()
+        self.window.background_combo.setCurrentText("透明棋盘")
+        self.window.applyPresetData(saved)
+        self.assertEqual(self.window.preview.background, "light")
+        self.assertIn("浅色背景", self.window.export_summary.text())
+        self.assertTrue(self.window.opaque_background_combo.isHidden())
+        image = Image.new("RGBA", (32, 32))
+        root = Path(self.texture_directory.name)
+        for name in ("PNG", "WebP", "AVIF", "JPEG", "BMP", "TIFF"):
+            with self.subTest(name=name):
+                path = root / f"icon.{name.lower()}"
+                self.window.saveRaster(image, path, name)
+                with Image.open(path) as output:
+                    pixel = output.convert("RGBA").getpixel((0, 0))
+                    self.assertEqual(pixel[3], 255)
+                    for actual, expected in zip(pixel[:3], (246, 246, 248), strict=True):
+                        self.assertAlmostEqual(
+                            actual, expected, delta=2 if name in ("JPEG", "AVIF") else 0
+                        )
+        self.window.background_combo.setCurrentText("透明棋盘")
+        self.assertFalse(self.window.opaque_background_combo.isHidden())
+        self.window.saveRaster(image, root / "fallback.bmp", "BMP")
+        with Image.open(root / "fallback.bmp") as output:
+            self.assertEqual(output.getpixel((0, 0)), (16, 17, 21))
+        saved["export"]["opaque_background"] = "跟随预览"
+        saved["preview"] = {}
+        self.window.applyPresetData(saved)
+        self.assertEqual(self.window.background_combo.currentText(), "透明棋盘")
+        self.assertEqual(self.window.opaque_background_combo.currentText(), "浅灰色")
+
     def test_export_selection_feedback_and_svg_without_sizes(self):
         for check in self.window.format_checks.values():
             check.setChecked(False)

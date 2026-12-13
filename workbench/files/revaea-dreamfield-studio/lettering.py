@@ -4,16 +4,37 @@ import math
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass
+from typing import Literal
 
 from core import monochrome_palette
 from font_library import FONT_ID
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QPainterPath, QTextLayout, QTransform
+from PySide6.QtGui import QFontMetricsF, QPainterPath, QTextLayout, QTransform
 
 SVG_NS = "http://www.w3.org/2000/svg"
 LEGACY_TEXT_COLOR = "#FF7075"
+# WebP is selected by default and accepts at most 16383 pixels per side.
+MAX_WORDMARK_WIDTH = 16383
+ORIGIN_HEIGHT = 600
+ORIGIN_DPI = 144
+ORIGIN_FONT_SIZE = 368
+ORIGIN_ICON_X = 128
+ORIGIN_ICON_Y = 119
+ORIGIN_ICON_SIDE = 360
+ORIGIN_RIGHT_MARGIN = 192
 ET.register_namespace("", SVG_NS)
 ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
+
+
+@dataclass(frozen=True)
+class WordmarkLayout:
+    path: QPainterPath
+    width: float
+    height: float
+    icon_x: int
+    icon_y: float
+    icon_side: int
+    width_error: str = ""
 
 
 @dataclass(frozen=True)
@@ -25,9 +46,14 @@ class LetteringSettings:
     asset_id: str | None = None
     size: float = 100
     tracking: float = 0
-    gap: float = 20
+    gap: float = 26.7
     color: str = LEGACY_TEXT_COLOR
     follow_logo: bool = True
+    canvas_width: int | Literal["auto"] | None = "auto"
+
+    @property
+    def font_pixels(self):
+        return self.size * (1000 if self.canvas_width is None else ORIGIN_FONT_SIZE) / 100
 
     def to_dict(self):
         return asdict(self)
@@ -46,6 +72,18 @@ class LetteringSettings:
             raise ValueError("文字标识只支持单行文字。")
         if type(values["enabled"]) is not bool:
             raise ValueError("文字开关必须为 true 或 false。")
+        # Earlier wordmark presets scale a single composition to several export widths.
+        if "canvas_width" not in data:
+            if values["enabled"]:
+                values["canvas_width"] = None
+                values["gap"] = data.get("gap", 20)
+            elif values["gap"] == 20:
+                values["gap"] = cls.gap
+        width = values["canvas_width"]
+        if width not in (None, "auto") and (
+            type(width) is not int or not 1 <= width <= MAX_WORDMARK_WIDTH
+        ):
+            raise ValueError(f"画布宽度应为 1 到 {MAX_WORDMARK_WIDTH} 之间的整数。")
         if values["asset_id"] is not None and (
             not isinstance(values["asset_id"], str) or not FONT_ID.fullmatch(values["asset_id"])
         ):
@@ -91,17 +129,47 @@ def text_path(settings, font):
     path = QPainterPath()
     path.setFillRule(Qt.WindingFill)
     path.addText(0, 0, font, settings.text)
-    bounds = path.boundingRect()
-    if bounds.isEmpty():
+    if path.boundingRect().isEmpty():
         raise ValueError("这个字体没有可导出的文字轮廓，请选择其他字体。")
-    # One design-space unit system keeps spacing independent of output resolution.
+    return path
+
+
+def layout_wordmark(settings, font):
+    path = text_path(settings, font)
+    bounds = path.boundingRect()
+    if settings.canvas_width is not None:
+        if bounds.height() > ORIGIN_HEIGHT:
+            raise ValueError("文字超出 600 px 画布高度，请调小文字。")
+        # Match origin.clip. Descenders in a different name must not move the entire line.
+        x = ORIGIN_ICON_X + ORIGIN_ICON_SIDE + round(settings.gap * ORIGIN_ICON_SIDE / 100)
+        baseline = (ORIGIN_HEIGHT + QFontMetricsF(font).capHeight()) / 2
+        baseline = max(-bounds.top(), min(baseline, ORIGIN_HEIGHT - bounds.bottom()))
+        path.translate(x - bounds.left(), baseline)
+        minimum = math.ceil(path.boundingRect().right())
+        width = (
+            minimum + ORIGIN_RIGHT_MARGIN
+            if settings.canvas_width == "auto"
+            else settings.canvas_width
+        )
+        if max(minimum, width) > MAX_WORDMARK_WIDTH:
+            raise ValueError(
+                f"画布超过 {MAX_WORDMARK_WIDTH} px，请缩短文字、调小字号或选择等比多尺寸。"
+            )
+        width_error = ""
+        if width < minimum:
+            width_error = f"文字需要至少 {minimum} px 宽。请加宽画布或选择跟随内容。"
+            width = min(minimum + ORIGIN_RIGHT_MARGIN, MAX_WORDMARK_WIDTH)
+        return WordmarkLayout(
+            path, width, ORIGIN_HEIGHT, ORIGIN_ICON_X, ORIGIN_ICON_Y, ORIGIN_ICON_SIDE, width_error
+        )
+
     height = max(1400, bounds.height() + 400)
     transform = QTransform.fromTranslate(
         1200 + settings.gap * 10 - bounds.left(), height / 2 - bounds.center().y()
     )
     path = transform.map(path)
     width = path.boundingRect().right() + 200
-    return path, (width, height)
+    return WordmarkLayout(path, width, height, 200, (height - 1000) / 2, 1000)
 
 
 def path_data(path):
@@ -124,8 +192,8 @@ def path_data(path):
     return " ".join(commands)
 
 
-def compose_lettering(icon_svg, settings, path, canvas, width, color, opacity):
-    design_width, design_height = canvas
+def compose_lettering(icon_svg, settings, layout, width, color, opacity):
+    design_width, design_height = layout.width, layout.height
     height = max(1, round(width * design_height / design_width))
     root = ET.Element(
         f"{{{SVG_NS}}}svg",
@@ -141,8 +209,8 @@ def compose_lettering(icon_svg, settings, path, canvas, width, color, opacity):
         f"{{{SVG_NS}}}g",
         id="logo",
         transform=(
-            f"translate(200 {(design_height - 1000) / 2:.4f}) "
-            f"scale({1000 / icon_width:.8f} {1000 / icon_height:.8f}) "
+            f"translate({layout.icon_x} {layout.icon_y:.4f}) "
+            f"scale({layout.icon_side / icon_width:.8f} {layout.icon_side / icon_height:.8f}) "
             f"translate({-left:.4f} {-top:.4f})"
         ),
     )
@@ -152,7 +220,7 @@ def compose_lettering(icon_svg, settings, path, canvas, width, color, opacity):
         root,
         f"{{{SVG_NS}}}path",
         id="wordmark",
-        d=path_data(path),
+        d=path_data(layout.path),
         fill=color,
         opacity=f"{opacity:.4f}",
         attrib={"fill-rule": "nonzero"},

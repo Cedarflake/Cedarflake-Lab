@@ -129,7 +129,7 @@ export const workbenchProjectEntries = [
   {
     title: "Revaea Dream Field Studio",
     path: "workbench/files/revaea-dreamfield-studio",
-    updatedAt: "2026-10-24T17:14:25Z",
+    updatedAt: "2026-12-14T02:21:02+08:00",
     summary:
       "A desktop editor for Revaea icons and wordmarks, with editable palettes, materials, and fonts.",
     kind: "workbench",

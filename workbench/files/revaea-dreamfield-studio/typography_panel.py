@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from lettering import LetteringSettings
-from PySide6.QtCore import Qt, Signal
+from lettering import MAX_WORDMARK_WIDTH, ORIGIN_FONT_SIZE, ORIGIN_HEIGHT, LetteringSettings
+from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontDatabase
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -52,6 +53,30 @@ class TypographyPanel(QFrame):
         self.text_edit.setMinimumHeight(32)
         controls.addWidget(self.text_edit)
 
+        canvas = QHBoxLayout()
+        canvas.addWidget(QLabel("画布宽度"))
+        self.width_mode = QComboBox()
+        self.width_mode.setAccessibleName("文字标识宽度模式")
+        self.width_mode.addItem("跟随内容", "auto")
+        self.width_mode.addItem("手动输入", "manual")
+        self.width_mode.addItem("等比多尺寸", "scaled")
+        canvas.addWidget(self.width_mode, 1)
+        self.width_spin = QSpinBox()
+        self.width_spin.setAccessibleName("画布宽度（像素）")
+        self.width_spin.setRange(1, MAX_WORDMARK_WIDTH)
+        self.width_spin.setValue(3800)
+        self.width_spin.setSuffix(" px")
+        self.width_spin.setToolTip("只调整右侧留白，图标和文字保持原大小。")
+        canvas.addWidget(self.width_spin)
+        controls.addLayout(canvas)
+        self.canvas_hint = QLabel()
+        self.canvas_hint.setWordWrap(True)
+        controls.addWidget(self.canvas_hint)
+        self.message = QLabel()
+        self.message.setWordWrap(True)
+        self.message.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        controls.addWidget(self.message)
+
         source_header = QHBoxLayout()
         source_header.addWidget(QLabel("字体库"))
         source_header.addStretch()
@@ -82,7 +107,6 @@ class TypographyPanel(QFrame):
         form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         form.addRow("字形 / 字重", self.style_combo)
         self.size_spin = self.number(30, 150, 100, "文字大小")
-        self.size_spin.setToolTip("字号相对于图标大小；100% 对应图标高度。")
         form.addRow("文字大小", self.size_spin)
         self.tracking_spin = self.number(-10, 40, 0, "字距")
         self.tracking_spin.setToolTip("相对于字号的附加间距；负数使字母靠近。")
@@ -102,10 +126,6 @@ class TypographyPanel(QFrame):
         controls.addLayout(form)
         layout.addWidget(self.controls)
 
-        self.message = QLabel()
-        self.message.setWordWrap(True)
-        self.message.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        layout.addWidget(self.message)
         note = QLabel("导出文字转为轮廓，成品无需安装字体；ICO 仍只导出图标。")
         note.setWordWrap(True)
         layout.addWidget(note)
@@ -115,6 +135,8 @@ class TypographyPanel(QFrame):
         self.family_combo.lineEdit().editingFinished.connect(self.familyEditFinished)
         self.style_combo.currentIndexChanged.connect(self.notifyChange)
         self.enabled_check.toggled.connect(self.notifyChange)
+        self.width_mode.currentIndexChanged.connect(self.widthModeChanged)
+        self.width_spin.valueChanged.connect(self.notifyChange)
         self.follow_logo_check.toggled.connect(self.followLogoChanged)
         self.text_edit.textChanged.connect(self.notifyChange)
         for number in (self.size_spin, self.tracking_spin, self.gap_spin):
@@ -206,12 +228,39 @@ class TypographyPanel(QFrame):
         if not self.updating:
             self.changed.emit()
 
+    def widthModeChanged(self):
+        mode = self.width_mode.currentData()
+        self.width_spin.setVisible(mode != "scaled")
+        self.width_spin.setReadOnly(mode == "auto")
+        self.width_spin.setButtonSymbols(
+            QSpinBox.NoButtons if mode == "auto" else QSpinBox.UpDownArrows
+        )
+        if mode == "scaled":
+            hint = "在“导出”中选择多种宽度，高度按比例缩放。"
+        elif mode == "auto":
+            hint = f"高度 {ORIGIN_HEIGHT} px，宽度随文字和间距自动调整。"
+        else:
+            hint = f"高度 {ORIGIN_HEIGHT} px，调整宽度只改变右侧留白。"
+        self.canvas_hint.setText(hint)
+        self.size_spin.setToolTip(
+            "100% 对应图标高度。"
+            if mode == "scaled"
+            else f"100% 对应原稿的 {ORIGIN_FONT_SIZE} px 字号。"
+        )
+        self.notifyChange()
+
+    def showContentWidth(self, width):
+        if self.width_mode.currentData() == "auto":
+            with QSignalBlocker(self.width_spin):
+                self.width_spin.setValue(width)
+
     def followLogoChanged(self, checked):
         if not self.updating and not checked:
             self.color = self.preview_color
         self.notifyChange()
 
     def settings(self):
+        mode = self.width_mode.currentData()
         return LetteringSettings(
             enabled=self.enabled_check.isChecked(),
             text=self.text_edit.text(),
@@ -223,6 +272,7 @@ class TypographyPanel(QFrame):
             gap=self.gap_spin.value(),
             color=self.color,
             follow_logo=self.follow_logo_check.isChecked(),
+            canvas_width={"auto": "auto", "manual": self.width_spin.value(), "scaled": None}[mode],
         )
 
     def applySettings(self, settings):
@@ -230,6 +280,10 @@ class TypographyPanel(QFrame):
         try:
             self.enabled_check.setChecked(settings.enabled)
             self.text_edit.setText(settings.text)
+            mode = {None: "scaled", "auto": "auto"}.get(settings.canvas_width, "manual")
+            self.width_mode.setCurrentIndex(self.width_mode.findData(mode))
+            if mode == "manual":
+                self.width_spin.setValue(settings.canvas_width)
             self.reloadSources(settings.asset_id)
             self.loadFamilies(settings.family)
             self.loadStyles(settings.style)
@@ -240,7 +294,7 @@ class TypographyPanel(QFrame):
             self.follow_logo_check.setChecked(settings.follow_logo)
         finally:
             self.updating = False
-        self.notifyChange()
+        self.widthModeChanged()
 
     def setColor(self, color, custom=True):
         self.color = color
