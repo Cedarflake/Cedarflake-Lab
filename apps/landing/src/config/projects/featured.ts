@@ -34,7 +34,7 @@ export const featuredProjectEntries = [
       kind: "live",
       url: "https://4po7.test.i0c.cc/",
     },
-    updatedAt: "2026-10-24T17:51:49Z",
+    updatedAt: "2026-12-13T01:00:15+08:00",
     summary:
       "A dreamcore driving game with an endless curving highway, momentum-based drifting, and half-remembered exits.",
     kind: "app",
@@ -46,7 +46,7 @@ export const featuredProjectEntries = [
       tags: ["React Three Fiber", "Three.js", "Game"],
       cover: {
         src: "/covers/liminal-drift.png",
-        alt: "A grainy old-screen view of a car on a guarded desert highway through empty buildings and dream relics",
+        alt: "A white coupe passes an Exit 00 sign under a giant moon, with a staircase rising from the desert",
         width: 1440,
         height: 900,
       },

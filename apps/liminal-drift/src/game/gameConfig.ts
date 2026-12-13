@@ -1,3 +1,5 @@
+export const chaseCamera = { height: 4.18, distance: 9.25, focus: 16, fov: 51 } as const
+
 export const trackConfig = {
   laneWidth: 3.2,
   roadHalfWidth: 7.8,
@@ -25,11 +27,10 @@ export const trackConfig = {
 } as const
 
 export const dreamPalette = {
-  fog: "#69565f",
-  skyTop: "#5f4d58",
-  road: "#b8bbbd",
-  roadEdge: "#4c9a96",
-  car: "#b9b2a4",
+  fog: "#f2aaa0",
+  road: "#6c687c",
+  roadEdge: "#edb475",
+  car: "#f4e3cb",
   carGlow: "#8f1f2d",
   boost: "#86b8ad",
   hole: "#555b63",
@@ -40,7 +41,7 @@ export const dreamPalette = {
   dreamBlue: "#6f8ea2",
   dreamPink: "#9c6378",
   dreamViolet: "#74638f",
-  sand: "#948676",
+  sand: "#dfaa92",
   duneShadow: "#5c5047",
   ruin: "#746b67",
   ruinDark: "#3f383d",
@@ -93,20 +94,20 @@ export const sceneryConfig = {
     sideSpread: 30,
   },
   roadSigns: {
-    count: 10,
-    cycleDistance: 900,
+    count: 16,
+    cycleDistance: 1440,
     originStart: 18,
-    spacing: 44,
+    spacing: 90,
     baseSideOffset: 3.8,
     sideBandCount: 3,
     sideBandOffset: 1.2,
     yaw: 0.34,
   },
   tombstones: {
-    count: 22,
-    cycleDistance: 900,
+    count: 28,
+    cycleDistance: 1440,
     originStart: 32,
-    spacing: 25,
+    spacing: 51,
     baseSideOffset: 7.2,
     sideBandCount: 4,
     sideBandOffset: 3.4,

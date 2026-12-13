@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
-import { PerspectiveCamera as DreiPerspectiveCamera, Stars } from "@react-three/drei"
+import { PerspectiveCamera as DreiPerspectiveCamera } from "@react-three/drei"
 import { Canvas, useFrame } from "@react-three/fiber"
 import { PerspectiveCamera as ThreePerspectiveCamera } from "three"
 import type { DirectionalLight, Group } from "three"
@@ -13,7 +13,10 @@ import { DreamObjects } from "@/entities/DreamObjects"
 import { MemoryShards } from "@/entities/MemoryShards"
 import { PlayerCar } from "@/entities/PlayerCar"
 import { SkyEyes } from "@/entities/SkyEyes"
+import { createAsphalt, createSand } from "@/entities/surfaces"
 import { Track } from "@/entities/Track"
+import { TwilightSky } from "@/entities/TwilightSky"
+import { WorldEnvironment } from "@/entities/WorldEnvironment"
 import type { DebugMode } from "@/game/debugMode"
 import { resolveDesertGroundHeight } from "@/game/desertTerrain"
 import { DrivingSimulation } from "@/game/drivingSimulation"
@@ -25,7 +28,7 @@ import {
   createVisibleMemoryShards,
   createVisibleObstacles,
 } from "@/game/generation"
-import { dreamPalette, trackConfig } from "@/game/gameConfig"
+import { chaseCamera, dreamPalette, trackConfig } from "@/game/gameConfig"
 import { clamp, lerp } from "@/game/number"
 import { createRoadWorld, RoadWorldContext } from "@/game/roadWorld"
 import { createRoadSeed, roadChunkLength } from "@/game/trackPath"
@@ -75,7 +78,17 @@ function handleDrivingEvent(event: DrivingEvent) {
   return useGameStore.getState().status === "running"
 }
 
-function RacerWorld({ debugMode, runId }: { debugMode: DebugMode; runId: number }) {
+function createSurfaces() {
+  return { asphalt: createAsphalt(), sand: createSand() }
+}
+
+interface RacerWorldProps {
+  debugMode: DebugMode
+  runId: number
+  surfaces: ReturnType<typeof createSurfaces>
+}
+
+function RacerWorld({ debugMode, runId, surfaces }: RacerWorldProps) {
   const world = useMemo(() => createRoadWorld(createRoadSeed()), [])
   const simulation = useMemo(
     () =>
@@ -87,11 +100,9 @@ function RacerWorld({ debugMode, runId }: { debugMode: DebugMode; runId: number 
   )
   const carRef = useRef<Group>(null)
   const lightRef = useRef<DirectionalLight>(null)
-  const skyRef = useRef<Group>(null)
   const distanceRef = useRef(0)
   const travelledRef = useRef(0)
   const elapsedTimeRef = useRef(0)
-  const speedRef = useRef(0)
   const steeringRef = useRef(0)
   const skidIntensityRef = useRef(0)
   const shardEffectsRef = useRef(simulation.collectedShards)
@@ -141,7 +152,6 @@ function RacerWorld({ debugMode, runId }: { debugMode: DebugMode; runId: number 
     distanceRef.current = simulation.progress
     travelledRef.current = vehicle.travelled
     elapsedTimeRef.current = simulation.elapsed
-    speedRef.current = vehicle.speed
     steeringRef.current = vehicle.steering
     skidIntensityRef.current = clamp(Math.abs(vehicle.slipAngle) * 2.4, 0, 1)
     shardIdsRef.current = new Set(simulation.collectedShards.keys())
@@ -180,24 +190,27 @@ function RacerWorld({ debugMode, runId }: { debugMode: DebugMode; runId: number 
     )
     cameraHeadingRef.current += headingDelta * (1 - Math.exp(-dt * 3.5))
     const heading = cameraHeadingRef.current
-    const back = 10.5 + vehicle.speed * 0.035
+    const back = chaseCamera.distance + vehicle.speed * 0.035
     const blend = status === "ready" ? 1 : 1 - Math.exp(-dt * 7)
     camera.position.x = lerp(camera.position.x, x + Math.sin(heading) * back, blend)
-    camera.position.y = lerp(camera.position.y, 5.4 + vehicle.speed * 0.012, blend)
+    camera.position.y = lerp(camera.position.y, chaseCamera.height + vehicle.speed * 0.012, blend)
     camera.position.z = lerp(camera.position.z, z + Math.cos(heading) * back, blend)
-    camera.lookAt(x - Math.sin(heading) * 16, 1, z - Math.cos(heading) * 16)
+    camera.lookAt(
+      x - Math.sin(heading) * chaseCamera.focus,
+      1,
+      z - Math.cos(heading) * chaseCamera.focus,
+    )
     if (camera instanceof ThreePerspectiveCamera) {
       camera.fov = lerp(
         camera.fov,
-        51 + Math.min(vehicle.speed / trackConfig.maxSpeed, 1.2) * 5,
+        chaseCamera.fov + Math.min(vehicle.speed / trackConfig.maxSpeed, 1.2) * 5,
         blend,
       )
       camera.updateProjectionMatrix()
     }
-    skyRef.current?.position.copy(camera.position)
     const light = lightRef.current
     if (light) {
-      light.position.set(x - 42, 90, z + 25)
+      light.position.set(x - 46, 43, z - 73)
       light.target.position.set(x, 0, z)
       light.target.updateMatrixWorld()
     }
@@ -229,36 +242,37 @@ function RacerWorld({ debugMode, runId }: { debugMode: DebugMode; runId: number 
 
   return (
     <RoadWorldContext.Provider value={world}>
-      <DreiPerspectiveCamera makeDefault position={[0, 5.4, 11]} fov={51} near={0.5} far={420} />
-      <color attach="background" args={[dreamPalette.fog]} />
-      <fog attach="fog" args={[dreamPalette.fog, 55, environmentFogEnd]} />
-      <ambientLight intensity={0.5} />
-      <hemisphereLight
-        color={dreamPalette.dreamPink}
-        groundColor={dreamPalette.dreamBlue}
-        intensity={0.35}
+      <DreiPerspectiveCamera
+        makeDefault
+        position={[0, chaseCamera.height, chaseCamera.distance]}
+        fov={chaseCamera.fov}
+        near={0.5}
+        far={420}
       />
+      <color attach="background" args={[dreamPalette.fog]} />
+      <fog attach="fog" args={[dreamPalette.fog, 16, environmentFogEnd]} />
+      <hemisphereLight color="#b9bcff" groundColor="#dc89a5" intensity={1.65} />
       <directionalLight
         ref={lightRef}
         castShadow
-        color="#d7b7bd"
-        position={[-12, 22, 8]}
-        intensity={2.15}
-        shadow-camera-bottom={-95}
-        shadow-camera-top={95}
-        shadow-camera-left={-95}
-        shadow-camera-right={95}
+        color="#ffbf8d"
+        position={[-46, 43, -73]}
+        intensity={4.2}
+        shadow-camera-bottom={-64}
+        shadow-camera-top={64}
+        shadow-camera-left={-64}
+        shadow-camera-right={64}
         shadow-camera-far={240}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
-        shadow-bias={-0.0003}
+        shadow-normalBias={0.05}
+        shadow-bias={-0.00016}
       />
-      <group ref={skyRef}>
-        <Stars radius={190} depth={20} count={400} factor={1.6} saturation={0.05} fade speed={0} />
-      </group>
+      <TwilightSky />
       <SkyEyes />
-      <DreadAtmosphere distanceRef={distanceRef} speedRef={speedRef} />
-      <Track distance={worldDistance} />
+      <DreadAtmosphere />
+      <Track distance={worldDistance} asphalt={surfaces.asphalt} />
+      <WorldEnvironment sand={surfaces.sand} />
       <BoostGates boostGates={visible.boosts} />
       <MemoryShards
         collectedMemoryShardEffectsRef={shardEffectsRef}
@@ -281,6 +295,14 @@ function RacerWorld({ debugMode, runId }: { debugMode: DebugMode; runId: number 
 
 export function LiminalRacerScene({ debugMode, onReady }: LiminalRacerSceneProps) {
   const runId = useGameStore((state) => state.runId)
+  const surfaces = useMemo(createSurfaces, [])
+  useEffect(
+    () => () => {
+      surfaces.asphalt.dispose()
+      surfaces.sand.dispose()
+    },
+    [surfaces],
+  )
   return (
     <Canvas
       aria-label="Liminal Drift 3D racing scene"
@@ -288,7 +310,7 @@ export function LiminalRacerScene({ debugMode, onReady }: LiminalRacerSceneProps
       gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
       shadows="percentage"
     >
-      <RacerWorld key={runId} debugMode={debugMode} runId={runId} />
+      <RacerWorld key={runId} debugMode={debugMode} runId={runId} surfaces={surfaces} />
       {onReady ? <SceneReadyNotifier onReady={onReady} /> : null}
     </Canvas>
   )

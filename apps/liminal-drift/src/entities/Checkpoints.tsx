@@ -25,29 +25,32 @@ function CheckpointNode({ checkpoint, nodeRef }: CheckpointNodeProps) {
 
   return (
     <group ref={nodeRef} rotation={[0, 0, Math.PI / 2]}>
-      <Torus args={[ringRadius + 0.12, 0.16, 6, 48]} castShadow>
-        <meshStandardMaterial color="#8d8286" roughness={0.86} metalness={0.15} />
+      <Torus args={[ringRadius + 0.12, 0.15, 6, 72]} castShadow>
+        <meshStandardMaterial color="#685269" roughness={0.86} metalness={0.15} />
       </Torus>
       <ModelDetails
-        parts={Array.from({ length: 16 }, (_, index) => {
-          const angle = (index * Math.PI) / 8
+        parts={Array.from({ length: 32 }, (_, index) => {
+          const angle = (index * Math.PI) / 16
           return {
             position: [
               Math.cos(angle) * (ringRadius + 0.12),
               Math.sin(angle) * (ringRadius + 0.12),
               0.03,
             ],
-            size: [0.4, 0.075, 0.42],
+            size: [index % 4 ? 0.39 : 0.68, index % 4 ? 0.061 : 0.13, 0.4],
             rotation: [0, 0, angle],
-            color: index % 4 ? "#aa9c92" : "#c8c1a0",
+            color: index % 4 ? "#d1af97" : "#a77153",
           }
         })}
       />
-      <Torus args={[ringRadius, 0.1, 10, 72]}>
-        <meshBasicMaterial color={dreamPalette.lemon} transparent opacity={0.74} />
+      <Torus args={[ringRadius - 0.067, 0.064, 6, 96]}>
+        <meshBasicMaterial color="#fff5ba" toneMapped={false} />
       </Torus>
-      <Torus args={[ringRadius + 0.2, 0.035, 8, 72]}>
-        <meshBasicMaterial color="#fff7bc" transparent opacity={0.9} />
+      <Torus args={[ringRadius + 0.23, 0.044, 6, 96]} position={[0, 0, 0.141]}>
+        <meshBasicMaterial color="#ffc58a" toneMapped={false} />
+      </Torus>
+      <Torus args={[ringRadius + 0.08, 0.288, 6, 96]}>
+        <meshBasicMaterial color="#ffaf7b" transparent opacity={0.12} depthWrite={false} />
       </Torus>
       <group position={[crossY, 0, 0]}>
         <mesh>

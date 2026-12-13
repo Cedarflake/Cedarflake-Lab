@@ -15,7 +15,7 @@ import {
   skyEyeCount,
 } from "../src/game/apparitions"
 import { resolveDesertGroundHeight } from "../src/game/desertTerrain"
-import { trackConfig } from "../src/game/gameConfig"
+import { chaseCamera, trackConfig } from "../src/game/gameConfig"
 import { EndlessRoad } from "../src/game/trackPath"
 
 assert.equal(resolveApparitionSeverity(100), 0)
@@ -98,13 +98,17 @@ for (const seed of [0, 3519791696, 2241883286]) {
       for (const aspect of [1, 1.6, 2.4]) {
         const center = road.sample(distance)
         const heading = center.heading + (direction < 0 ? Math.PI : 0)
-        const camera = new PerspectiveCamera(51, aspect, 0.5, 420)
+        const camera = new PerspectiveCamera(chaseCamera.fov, aspect, 0.5, 420)
         camera.position.set(
-          center.x + Math.sin(heading) * 11,
-          5.4,
-          center.z + Math.cos(heading) * 11,
+          center.x + Math.sin(heading) * chaseCamera.distance,
+          chaseCamera.height,
+          center.z + Math.cos(heading) * chaseCamera.distance,
         )
-        camera.lookAt(center.x - Math.sin(heading) * 16, 1, center.z - Math.cos(heading) * 16)
+        camera.lookAt(
+          center.x - Math.sin(heading) * chaseCamera.focus,
+          1,
+          center.z - Math.cos(heading) * chaseCamera.focus,
+        )
         camera.updateMatrixWorld()
         for (let index = 0; index < 7; index += 1) {
           for (let generation = 0; generation < 5; generation += 1) {
