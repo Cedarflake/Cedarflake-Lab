@@ -72,7 +72,7 @@ Showcase carousels display multiple editorial cards at desktop widths and a sing
 
 Card actions and carousel arrows share the `icon-button` style in `components/button.css`: 44px targets, 20px icons, a white resting surface, and the same neutral border. Hover and keyboard focus mix 14% local accent with white; their 1px border mixes 80% accent with 20% neutral ink for a clearer edge. This keeps buttons lighter than hovered catalog cards, with the border distinguishing the interactive target. Background, border, color, and press feedback use shared 180ms interaction tokens. Disabled carousel arrows remain focusable but do not respond to hover or press, and reduced-motion preferences suppress transitions. Card surface and inset-rule transitions use the same timing.
 
-Each showcase owns a six-digit hex `accentColor` in its project configuration. It controls the top rule, cover placeholder, title hover and focus, action hover fill and border, selection, and keyboard outline regardless of carousel ordering. Covers retain their original colors, and body copy stays neutral. Ame and Nami use Studio's wordmark colors; the other themes come from each project's visual palette:
+Each showcase owns a six-digit hex `accentColor` in its project configuration. It controls the top rule, cover placeholder, title hover and focus, action hover fill and border, selection, and keyboard outline regardless of carousel ordering. Covers retain their original colors, and body copy stays neutral. Ame, Nami, and Shizuku use Studio's wordmark colors. Other themes come from each project's visual palette.
 
 | Project              | Accent    | Source                                          |
 | -------------------- | --------- | ----------------------------------------------- |
@@ -83,10 +83,16 @@ Each showcase owns a six-digit hex `accentColor` in its project configuration. I
 | Maimai Transition    | `#F9A8D4` | `--color-accent-pink`                           |
 | Shika                | `#8AA692` | Lighter adaptation of its `#4D6654` moss accent |
 | Nami                 | `#9F75FF` | Studio Nami wordmark                            |
+| Shizuku              | `#FF75F2` | Studio Shizuku wordmark                         |
 
 The selected-project track shares six grid rows through subgrid: cover, metadata, title, summary, actions with tags, and note. This aligns action buttons across every card even when notes or tags wrap, while keeping notes below the actions. Empty notes share the row height established by the longest note; no fixed note height or JavaScript measurement is needed. Other carousels retain their existing layout.
 
 Showcase covers expose an explicit loading state: successful images fade into their reserved frame, while failed images become visible immediately so alternative text is not hidden. Keep intrinsic dimensions on every cover to prevent the transition from introducing layout shift.
+
+The [Shizuku cover](public/covers/shizuku.png) shows the [Windows app](https://github.com/Cedarflake/Cedarflake-Shizuku) in dark mode with its album browser and queue open. Flutter rendered the 1280 × 800 layout at 2× using a sample library. The two rows below identify the [CC0](https://creativecommons.org/publicdomain/zero/1.0/) paintings from The Met used as album art, from left to right.
+
+- [Vase of Flowers (Pink Background)](https://www.metmuseum.org/art/collection/search/437382), [A Ship in a Stormy Sea](https://www.metmuseum.org/art/collection/search/435570), [The Public Garden at Pontoise](https://www.metmuseum.org/art/collection/search/437301), [Red Sunset](https://www.metmuseum.org/art/collection/search/436833)
+- [Bouquet of Flowers in a Vase](https://www.metmuseum.org/art/collection/search/436525), [Landscape](https://www.metmuseum.org/art/collection/search/359362), [The Sea](https://www.metmuseum.org/art/collection/search/436021), [The Calm Sea](https://www.metmuseum.org/art/collection/search/436005)
 
 Repository-wide brand assets remain in the root `assets/` directory. The landing app keeps deployment copies in `public/` so a Vercel project rooted at `apps/landing` is self-contained. Refresh those copies when the canonical assets change. The original wordmark and its landing-owned transparent variant remain available alongside the geometric poster. Validation checks the configured artwork dimensions and real pixel transparency, verifies canonical-copy byte identity, and requires the favicon source to remain square.
 
