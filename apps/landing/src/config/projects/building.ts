@@ -32,7 +32,7 @@ export const buildingProjectEntries = [
   {
     title: "Cedarflake Ame",
     repositoryUrl: "https://github.com/Cedarflake/Cedarflake-Ame",
-    updatedAt: "2026-11-27T21:51:32+08:00",
+    updatedAt: "2026-12-15T05:43:44+08:00",
     summary:
       "A Windows image library for browsing large collections, organizing albums, and finding visually similar images.",
     label: "Desktop app",
@@ -46,9 +46,9 @@ export const buildingProjectEntries = [
       tags: ["Windows", "Flutter", "Rust"],
       cover: {
         src: "/covers/ame.png",
-        alt: "Ame gallery showing artwork thumbnails, folders, search, and an alphabetical scroll rail",
-        width: 1584,
-        height: 891,
+        alt: "Ame’s All photos view shows ten paintings from The Met, a folder tree, and an alphabetical index",
+        width: 3840,
+        height: 2400,
       },
     },
   },

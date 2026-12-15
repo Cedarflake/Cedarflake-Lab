@@ -89,6 +89,12 @@ The selected-project track shares six grid rows through subgrid: cover, metadata
 
 Showcase covers expose an explicit loading state: successful images fade into their reserved frame, while failed images become visible immediately so alternative text is not hidden. Keep intrinsic dimensions on every cover to prevent the transition from introducing layout shift.
 
+The [Ame cover](public/covers/ame.png) shows the [Windows gallery](https://github.com/Cedarflake/Cedarflake-Ame/tree/6858fcf7354ee5f2ebb01207a194fb9c65bb6668) in light mode. Flutter rendered the All photos view at 3840 × 2400 with a sample library of 58 [CC0](https://creativecommons.org/publicdomain/zero/1.0/) works from The Met. The visible works are listed from left to right.
+
+- Top row — [A Cowherd at Valhermeil, Auvers-sur-Oise](https://www.metmuseum.org/art/collection/search/437300), [Bouquet of Flowers](https://www.metmuseum.org/art/collection/search/437379), [The Calm Sea](https://www.metmuseum.org/art/collection/search/436005)
+- Middle row — [Nini in the Garden (Nini Lopez)](https://www.metmuseum.org/art/collection/search/438010), [The Garden of the Tuileries on a Winter Afternoon](https://www.metmuseum.org/art/collection/search/437314), [Vase of Flowers (Pink Background)](https://www.metmuseum.org/art/collection/search/437382), [Tahitian Landscape](https://www.metmuseum.org/art/collection/search/436451)
+- Bottom row — [A Ship in a Stormy Sea](https://www.metmuseum.org/art/collection/search/435570), [Bouquet of Flowers in a Vase](https://www.metmuseum.org/art/collection/search/436525), [Landscape](https://www.metmuseum.org/art/collection/search/459968)
+
 The [Shizuku cover](public/covers/shizuku.png) shows the [R6 home screen](https://github.com/Cedarflake/Cedarflake-Shizuku/tree/0a174091cd3895a656561bbed4f17769d78795b6) in dark mode. Flutter rendered the 1200 × 750 layout at 3.2× for a 3840 × 2400 PNG. The sample library uses [CC0](https://creativecommons.org/publicdomain/zero/1.0/) paintings from The Met.
 
 - Recently played (top to bottom) — [Red Sunset](https://www.metmuseum.org/art/collection/search/436833), [Vase of Flowers (Pink Background)](https://www.metmuseum.org/art/collection/search/437382), [The Calm Sea](https://www.metmuseum.org/art/collection/search/436005), [A Ship in a Stormy Sea](https://www.metmuseum.org/art/collection/search/435570), [The Sea](https://www.metmuseum.org/art/collection/search/436021)
