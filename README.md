@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://test.i0c.cc/">
+  <a href="https://lab.revaea.com/">
     <img src="./assets/Lab.png" alt="Cedarflake Lab" width="960"/>
   </a>
 </p>
@@ -15,7 +15,7 @@ Personal monorepo for apps, packages, local Python projects, and assorted experi
 | `apps/ame-screenshot-studio`        | Local Windows workspace for capturing Ame and composing screenshot exports.   | —                                             |
 | `apps/copilot-task`                  | Vite/React AI Agent preview site.                                              | [3kf1.test.i0c.cc](https://3kf1.test.i0c.cc/) |
 | `apps/focus-orb-demo`                | Demo app for the Focus Orb package.                                            | —                                             |
-| `apps/landing`                       | Landing page for the Cedarflake Lab project index.                             | [test.i0c.cc](https://test.i0c.cc/)           |
+| `apps/landing`                       | Landing page for the Cedarflake Lab project index.                             | [lab.revaea.com](https://lab.revaea.com/)     |
 | `apps/liminal-drift`                 | Vite/React game project.                                                       | [4po7.test.i0c.cc](https://4po7.test.i0c.cc/) |
 | `apps/maimai-transition`             | Vite/React transition experience.                                              | [7gkp.test.i0c.cc](https://7gkp.test.i0c.cc/) |
 | `apps/personal-email`                | React Email templates and mail scripts.                                        | —                                             |

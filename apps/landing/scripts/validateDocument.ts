@@ -156,6 +156,7 @@ if (
 }
 
 validateMetadata(metaTags, "name", "robots", seoConfig.robots)
+validateMetadata(metaTags, "name", "author", seoConfig.author)
 validateMetadata(metaTags, "property", "og:type", "website")
 validateMetadata(metaTags, "property", "og:site_name", seoConfig.name)
 validateMetadata(metaTags, "property", "og:title", seoConfig.title)
@@ -167,7 +168,7 @@ validateMetadata(metaTags, "property", "og:image:type", seoConfig.socialImage.ty
 validateMetadata(metaTags, "property", "og:image:width", String(seoConfig.socialImage.width))
 validateMetadata(metaTags, "property", "og:image:height", String(seoConfig.socialImage.height))
 validateMetadata(metaTags, "property", "og:image:alt", seoConfig.socialImage.alt)
-validateMetadata(metaTags, "name", "twitter:card", "summary")
+validateMetadata(metaTags, "name", "twitter:card", "summary_large_image")
 validateMetadata(metaTags, "name", "twitter:title", seoConfig.title)
 validateMetadata(metaTags, "name", "twitter:description", seoConfig.description)
 validateMetadata(metaTags, "name", "twitter:image", socialImageUrl)

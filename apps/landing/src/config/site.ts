@@ -36,7 +36,8 @@ export const siteConfig = {
     { label: "Repository", href: "#open-bench" },
   ],
   hero: {
-    eyebrow: "Apps, tools, and experiments by Cedarflake",
+    eyebrow: "Apps, tools & experiments",
+    revaea: { label: "A part of Revaea", href: seoConfig.revaea.href },
     brand: {
       src: "/Lab-nobg.png",
       alt: "Cedarflake Lab",
@@ -133,7 +134,7 @@ export const siteConfig = {
   },
   footer: {
     links: [
-      { label: "Revaea", href: "https://www.revaea.com/" },
+      seoConfig.revaea,
       { label: "Random Image", href: "https://api.revaea.com/" },
       { label: "Redirect", href: "https://u.i0c.cc/" },
       { label: "HLS", href: "https://hls.revaea.com/" },

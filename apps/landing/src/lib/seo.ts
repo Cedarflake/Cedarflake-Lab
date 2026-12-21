@@ -25,16 +25,30 @@ function escapeXml(value: string) {
 export function createStructuredData() {
   const websiteId = `${canonicalSiteUrl}#website`
   const webpageId = `${canonicalSiteUrl}#webpage`
+  const authorId = `${canonicalSiteUrl}#cedarflake`
 
   return {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "Person",
+        "@id": authorId,
+        name: seoConfig.author,
+        url: canonicalSiteUrl,
+      },
       {
         "@type": "WebSite",
         "@id": websiteId,
         url: canonicalSiteUrl,
         name: seoConfig.name,
         alternateName: seoConfig.shortName,
+        author: { "@id": authorId },
+        isPartOf: {
+          "@type": "WebSite",
+          "@id": `${seoConfig.revaea.href}#website`,
+          name: seoConfig.revaea.label,
+          url: seoConfig.revaea.href,
+        },
         description: seoConfig.description,
         inLanguage: seoConfig.language,
       },
@@ -43,6 +57,7 @@ export function createStructuredData() {
         "@id": webpageId,
         url: canonicalSiteUrl,
         name: seoConfig.title,
+        author: { "@id": authorId },
         description: seoConfig.description,
         inLanguage: seoConfig.language,
         isPartOf: { "@id": websiteId },
@@ -62,6 +77,7 @@ function serializeStructuredData() {
 }
 
 const seoTemplateValues = {
+  "%SEO_AUTHOR%": escapeHtml(seoConfig.author),
   "%SEO_TITLE%": escapeHtml(seoConfig.title),
   "%SEO_DESCRIPTION%": escapeHtml(seoConfig.description),
   "%SEO_ROBOTS%": escapeHtml(seoConfig.robots),

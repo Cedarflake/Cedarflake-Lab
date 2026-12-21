@@ -2,7 +2,9 @@
 
 The landing app is a configuration-driven index for projects in this monorepo and explicitly registered adjacent GitHub repositories. Project data, site copy, derived data, and presentation are deliberately separated so that routine catalog updates do not require component changes.
 
-Live site: [https://test.i0c.cc/](https://test.i0c.cc/)
+Live site: [https://lab.revaea.com/](https://lab.revaea.com/)
+
+The poster and footer link to [Revaea](https://www.revaea.com/). Hovering over the poster link or focusing it with the keyboard turns the cutout inside the letter a in sync with the link icon. The cutout stays open and keeps its coral centre. The link also works without motion.
 
 ## Architecture
 
