@@ -93,6 +93,7 @@ individually with the local collections; those records do not grant rights to th
 other application screenshots.
 
 The [Ame mark](web/brand.mjs) may be displayed to identify [Ame](https://github.com/Cedarflake/Cedarflake-Ame)
-under the [Cedarflake brand guidelines v1.0](https://github.com/Cedarflake/Cedarflake/blob/ff0aa7b7bb849ece234bc01c0053e305efec5229/BRANDING.md).
-This permission covers the mark only. It does not extend to the editor code,
-screenshots or images shown in them.
+under the [Cedarflake brand guidelines v1.1](https://github.com/Cedarflake/Cedarflake/blob/2570cf86bc26c2162460a3a6864219aea6edb276/BRANDING.md).
+This permission covers the mark only. The editor code and the images shown
+inside screenshots retain their own terms. For official screenshots approved
+for display, see [Ame's media list](https://github.com/Cedarflake/Cedarflake-Ame/tree/main/docs/images).

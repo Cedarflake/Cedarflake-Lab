@@ -3,7 +3,10 @@
 The [app icons](icon/) and [wordmark](PNG/Cedarflake-wordmark-4127.png)
 are official [Shizuku](https://github.com/Cedarflake/Cedarflake-Shizuku) artwork.
 You may copy, host and display them to identify Shizuku under the
-[Cedarflake brand guidelines v1.0](https://github.com/Cedarflake/Cedarflake/blob/ff0aa7b7bb849ece234bc01c0053e305efec5229/BRANDING.md).
+[Cedarflake brand guidelines v1.1](https://github.com/Cedarflake/Cedarflake/blob/2570cf86bc26c2162460a3a6864219aea6edb276/BRANDING.md).
+
+The [Shizuku media list](https://github.com/Cedarflake/Cedarflake-Shizuku/tree/main/docs/images)
+separately identifies the approved screenshots and demonstrations.
 
 The [Studio license](../../README.md#license) continues to apply to the software
 and [preset data](Revaea-preset.json). The display permission does not authorize

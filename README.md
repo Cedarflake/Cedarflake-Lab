@@ -50,9 +50,9 @@ uvx ruff check workbench
 
 ## Brand artwork
 
-The [Lab wordmark](assets/Lab.png) and [site icon](assets/favicon.png), including their variants on the landing page, may be displayed under the [Cedarflake brand guidelines v1.0](https://github.com/Cedarflake/Cedarflake/blob/ff0aa7b7bb849ece234bc01c0053e305efec5229/BRANDING.md).
+The [Lab wordmark](assets/Lab.png) and [site icon](assets/favicon.png), including their variants on the landing page, may be displayed under the [Cedarflake brand guidelines v1.1](https://github.com/Cedarflake/Cedarflake/blob/2570cf86bc26c2162460a3a6864219aea6edb276/BRANDING.md).
 
-The [Ame mark](apps/ame-screenshot-studio/README.md#license) and [Shizuku artwork](workbench/files/revaea-dreamfield-studio/projects/Shizuku/) belong to their respective projects. Other projects and their screenshots keep their own terms.
+The [Ame mark](apps/ame-screenshot-studio/README.md#license) and [Shizuku artwork](workbench/files/revaea-dreamfield-studio/projects/Shizuku/) belong to their respective projects. For approved screenshots and demos, see the [Ame](https://github.com/Cedarflake/Cedarflake-Ame/tree/main/docs/images) and [Shizuku](https://github.com/Cedarflake/Cedarflake-Shizuku/tree/main/docs/images) media lists. Lab project cards, preview images and third-party marks are not automatically included.
 
 ## Repository Maintenance
 
