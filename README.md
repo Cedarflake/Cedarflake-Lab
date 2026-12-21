@@ -48,6 +48,12 @@ uvx ruff format workbench
 uvx ruff check workbench
 ```
 
+## Brand artwork
+
+The [Lab wordmark](assets/Lab.png) and [site icon](assets/favicon.png), including their variants on the landing page, may be displayed under the [Cedarflake brand guidelines v1.0](https://github.com/Cedarflake/Cedarflake/blob/ff0aa7b7bb849ece234bc01c0053e305efec5229/BRANDING.md).
+
+The [Ame mark](apps/ame-screenshot-studio/README.md#license) and [Shizuku artwork](workbench/files/revaea-dreamfield-studio/projects/Shizuku/) belong to their respective projects. Other projects and their screenshots keep their own terms.
+
 ## Repository Maintenance
 
 See [Repository Rules](./docs/repository-rules.md) before adding, moving, archiving, or deleting a project. The rules define when to update the landing catalog, README indexes, Live links, licenses, workspace metadata, and CI.

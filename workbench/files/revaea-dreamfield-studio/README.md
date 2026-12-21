@@ -240,4 +240,8 @@ no fixture font is installed; it never downloads or installs a font.
 
 ## License
 
-BSD 3-Clause, inherited from `workbench/LICENSE`.
+The Studio software inherits [BSD 3-Clause](../../LICENSE) from the workbench.
+
+See the [Shizuku artwork terms](projects/Shizuku/) for the bundled icons and
+wordmark. The display permission applies to those designs independently of
+the license for the tool that exports them.

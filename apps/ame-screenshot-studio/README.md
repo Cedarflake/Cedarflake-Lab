@@ -91,3 +91,8 @@ checks and the collection-tool tests.
 No reuse license is granted for this project's source code (UNLICENSED). Image rights are recorded
 individually with the local collections; those records do not grant rights to the Studio code or
 other application screenshots.
+
+The [Ame mark](web/brand.mjs) may be displayed to identify [Ame](https://github.com/Cedarflake/Cedarflake-Ame)
+under the [Cedarflake brand guidelines v1.0](https://github.com/Cedarflake/Cedarflake/blob/ff0aa7b7bb849ece234bc01c0053e305efec5229/BRANDING.md).
+This permission covers the mark only. It does not extend to the editor code,
+screenshots or images shown in them.
