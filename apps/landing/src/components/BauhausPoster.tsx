@@ -84,7 +84,6 @@ export function BauhausPoster() {
           <span className="sr-only"> Lab</span>
         </h1>
         <div className="hero__edition">
-          <p>{siteConfig.hero.eyebrow}</p>
           <a className="hero__revaea" href={siteConfig.hero.revaea.href}>
             <svg viewBox="400 182 132 132" aria-hidden="true" className="hero__revaea-mark">
               <path d={revaeaMark} fillRule="evenodd" />
@@ -92,6 +91,7 @@ export function BauhausPoster() {
             {siteConfig.hero.revaea.label}
             <ArrowUpRight className="hero__revaea-arrow" aria-hidden="true" />
           </a>
+          <p>{siteConfig.hero.eyebrow}</p>
         </div>
       </div>
       <div className="hero__composition" data-reveal>

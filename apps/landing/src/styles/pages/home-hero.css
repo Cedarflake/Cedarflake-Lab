@@ -21,13 +21,12 @@
   border-left: 3px solid var(--color-red);
   font-size: 0.875rem;
   font-weight: 650;
-  line-height: 1.65;
+  line-height: 2;
 }
 .hero__revaea {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 34px;
   color: var(--color-muted-strong);
   font-weight: 750;
   transition: color var(--duration-interaction) var(--ease-interaction);
@@ -281,13 +280,12 @@
     font-size: clamp(54px, 13.5vw, 81px);
   }
   .hero__edition {
-    margin-top: 14px;
     padding: 0;
     border: 0;
-    font-size: 0.875rem;
   }
   .hero__revaea {
     min-height: 44px;
+    padding-top: 12px;
   }
   .hero__composition {
     margin: 14px -10px 22px;
