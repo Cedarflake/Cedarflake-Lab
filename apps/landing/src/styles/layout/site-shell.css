@@ -146,9 +146,10 @@
 }
 .site-footer__links ul {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 24px;
+  column-gap: 24px;
 }
 .site-footer__links a,
 .site-footer__back-to-top {
@@ -226,5 +227,10 @@
     width: 100%;
     padding-top: 12px;
     border-top: 1px solid var(--border-subtle);
+  }
+}
+@media (max-width: 360px) {
+  .site-footer__links ul {
+    column-gap: 12px;
   }
 }

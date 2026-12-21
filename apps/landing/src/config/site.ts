@@ -133,6 +133,7 @@ export const siteConfig = {
   },
   footer: {
     links: [
+      { label: "Revaea", href: "https://www.revaea.com/" },
       { label: "Random Image", href: "https://api.revaea.com/" },
       { label: "Redirect", href: "https://u.i0c.cc/" },
       { label: "HLS", href: "https://hls.revaea.com/" },
