@@ -1,94 +1,159 @@
 .workbench-group {
+  --item-line: 1.5rem;
+  --item-inset: 10px;
+  --category-size: calc(var(--item-line) + 2 * var(--item-inset));
+  --category-ink: color-mix(in srgb, var(--color-accent-strong) 75%, var(--color-ink));
   display: grid;
-  grid-template-columns: minmax(120px, 0.32fr) minmax(0, 1fr);
+  grid-template-columns: minmax(125px, 0.285fr) minmax(0, 1fr);
+  align-items: start;
   gap: 20px;
-  padding: 28px 0;
-  border-bottom: 1px solid var(--border-soft);
 }
 
 .workbench-group__header {
   display: grid;
-  align-content: start;
-  gap: 9px;
+  justify-items: start;
+  gap: 10px;
 }
 
 .workbench-group__icon {
-  width: 18px;
-  height: 18px;
-  color: var(--color-accent);
+  width: var(--category-size);
+  height: var(--category-size);
+  padding: var(--item-inset);
+  border-radius: var(--radius-tab);
+  background: color-mix(in srgb, var(--color-accent) 23%, var(--color-paper));
+  color: var(--category-ink);
 }
 
 .workbench-group__header h3 {
-  font-size: 0.875rem;
+  font-size: 0.96875rem;
+  line-height: 1.35;
   font-weight: 700;
 }
 
-.workbench-list li + li {
-  border-top: 1px solid var(--border-subtle);
+.workbench-list {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
 }
 
 .workbench-list a {
   display: grid;
-  grid-template-columns: minmax(120px, 0.8fr) minmax(160px, 1.2fr) auto;
-  gap: 24px;
-  align-items: center;
-  min-height: 88px;
-  padding: 14px 0;
+  grid-template-columns: minmax(104px, 0.92fr) minmax(133px, 1.15fr) auto;
+  gap: 16px;
+  align-items: start;
+  margin-inline: -12px;
+  padding: var(--item-inset) 12px;
+  border-radius: var(--radius-tab);
+  transition: background-color var(--duration-interaction) var(--ease-interaction);
 }
 
 .workbench-list a > div {
   display: grid;
   gap: 7px;
+  min-width: 0;
 }
 
 .workbench-list strong {
-  font-size: 16px;
+  font-size: 1rem;
+  line-height: var(--item-line);
   transition: color var(--duration-interaction) var(--ease-interaction);
 }
 
 .workbench-list p {
   color: var(--color-muted);
   font-size: 1rem;
-  line-height: 1.55;
+  line-height: var(--item-line);
+  text-wrap: pretty;
 }
 
 .workbench-list svg {
   width: 17px;
   height: 17px;
-  transition: transform 160ms ease;
+  margin-top: calc((var(--item-line) - 17px) / 2);
+  margin-right: 4px;
+  transition: transform var(--duration-interaction) var(--ease-interaction);
 }
 
-.workbench-list a:hover strong,
-.workbench-list a:focus-visible strong {
-  color: var(--color-accent);
+.workbench-list a:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--color-accent) 15%, var(--color-paper));
+}
+
+.workbench-list a:is(:hover, :focus-visible) strong {
+  color: var(--category-ink);
 }
 
 .workbench-list a:hover svg {
-  transform: translate(3px, -3px);
+  transform: translateX(3px);
 }
 
 @media (max-width: 760px) {
   .workbench-group {
-    grid-template-columns: 1fr;
+    --category-size: clamp(30px, 8.6vw, 36px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
 
   .workbench-group__header {
     grid-template-columns: auto 1fr;
     align-items: center;
+    gap: clamp(9px, 2.7vw, 12px);
+  }
+
+  .workbench-group__icon {
+    padding: calc((var(--category-size) - 20px) / 2);
+    border-radius: var(--radius-icon);
+  }
+
+  .workbench-group__header h3 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+  }
+
+  .workbench-list {
+    gap: 1px;
   }
 
   .workbench-list a {
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px 20px;
-    padding: 20px 0;
+    margin: 0;
+    padding: 14px clamp(12px, 3.4vw, 16px) 15px;
+    gap: 6px 10px;
+  }
+
+  .workbench-list a > div {
+    display: contents;
+  }
+
+  .workbench-list strong {
+    grid-column: 1;
+    text-wrap: balance;
+  }
+
+  .workbench-list .source-path,
+  .workbench-list p {
+    grid-column: 1 / -1;
+  }
+
+  .workbench-list .source-path {
+    text-wrap: balance;
   }
 
   .workbench-list p {
-    grid-column: 1;
+    margin-top: 3px;
+    line-height: 1.55;
   }
 
   .workbench-list svg {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1;
+    margin-right: 0;
+  }
+}
+
+@media (min-width: 361px) and (max-width: 430px) {
+  .workbench-list .source-path {
+    font-size: 0.71875rem;
   }
 }

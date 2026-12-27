@@ -11,14 +11,12 @@
 .hero h1 {
   font-size: clamp(64px, 9.4vw, 144px);
   font-weight: 800;
-  letter-spacing: -0.085em;
+  letter-spacing: -0.043em;
   line-height: 1;
 }
 .hero__edition {
   display: grid;
   justify-items: start;
-  padding-left: 22px;
-  border-left: 3px solid var(--color-red);
   font-size: 0.875rem;
   font-weight: 650;
   line-height: 2;
@@ -34,7 +32,6 @@
 .hero__revaea-mark {
   width: 16px;
   height: 16px;
-  fill: currentColor;
 }
 .hero__revaea-arrow {
   width: 16px;
@@ -43,7 +40,8 @@
 .hero__revaea:is(:hover, :focus-visible, :active) {
   color: var(--color-ink);
 }
-.hero__counter {
+.hero__counter,
+.hero__sun-disc {
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -66,7 +64,9 @@
   fill: none;
   stroke: var(--color-ink);
   stroke-width: 0.65;
+  vector-effect: non-scaling-stroke;
   opacity: 0.18;
+  pointer-events: none;
 }
 .hero__letter--l,
 .hero__triangle {
@@ -78,13 +78,8 @@
 .hero__letter--b {
   fill: var(--color-blue);
 }
-.hero__sun circle {
+.hero__sun {
   fill: var(--color-yellow);
-}
-.hero__sun path {
-  stroke: var(--color-ink);
-  stroke-width: 1;
-  opacity: 0.25;
 }
 .hero__letter,
 .hero__sun,
@@ -129,8 +124,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 28px;
-  padding: 16px 22px;
-  border: 1px solid var(--color-ink);
+  padding: 16px 23px;
+  border-radius: var(--radius-action);
   background: var(--color-ink);
   color: var(--color-paper);
   font-size: 0.875rem;
@@ -160,7 +155,6 @@
   align-items: center;
   gap: 28px;
   min-height: 72px;
-  border-top: 1px solid var(--border-soft);
 }
 .hero__colophon-label {
   font-size: 0.875rem;
@@ -188,18 +182,16 @@
   gap: 6px;
   margin-left: auto;
 }
-.hero__swatches i {
+.hero__swatches svg {
   width: 15px;
   height: 15px;
-  background: var(--color-red);
+  color: var(--color-red);
 }
-.hero__swatches i:nth-child(2) {
-  background: var(--color-yellow);
-  border-radius: 50%;
+.hero__swatches [data-shape="circle"] {
+  color: var(--color-yellow);
 }
-.hero__swatches i:nth-child(3) {
-  background: var(--color-blue);
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+.hero__swatches [data-shape="triangle"] {
+  color: var(--color-blue);
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero__revaea-mark,
@@ -230,11 +222,19 @@
     animation: letterpress-lock 850ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
   }
   .hero__sun {
-    transition: rotate 650ms cubic-bezier(0.22, 1, 0.36, 1);
     transform-origin: center;
   }
-  .hero__composition:hover .hero__sun,
-  .hero__mobile-mark:hover .hero__sun {
+  .hero__sun-disc {
+    transition: rotate 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hero:has(.hero__revaea:focus-visible) .hero__sun-disc,
+  .hero[data-sun-turned="true"] .hero__sun-disc {
+    rotate: 90deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .hero__composition:hover .hero__sun-disc,
+  .hero__mobile-mark:hover .hero__sun-disc {
     rotate: 90deg;
   }
 }
@@ -278,10 +278,6 @@
   }
   .hero h1 {
     font-size: clamp(54px, 13.5vw, 81px);
-  }
-  .hero__edition {
-    padding: 0;
-    border: 0;
   }
   .hero__revaea {
     min-height: 44px;

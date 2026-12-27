@@ -1,10 +1,17 @@
-import { GitFork, Menu, X } from "lucide-react"
+import { FolderGit2, GitFork, LayoutGrid, Menu, Wrench, X, type LucideIcon } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import type { FocusEvent, KeyboardEvent, MouseEvent } from "react"
 
 import { siteConfig } from "../config/site"
 
+const navigationIcons = {
+  "#projects": LayoutGrid,
+  "#workbench": Wrench,
+  "#open-bench": FolderGit2,
+} satisfies Record<(typeof siteConfig.navigation)[number]["href"], LucideIcon>
+
 export function SiteHeader() {
+  const [isMobile, setIsMobile] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -12,13 +19,24 @@ export function SiteHeader() {
   useEffect(() => {
     const mobileViewport = window.matchMedia("(max-width: 760px)")
 
-    function closeOnDesktop() {
+    function syncViewport() {
+      setIsMobile(mobileViewport.matches)
       if (!mobileViewport.matches) {
         if (document.activeElement === menuButtonRef.current) {
           headerRef.current?.querySelector<HTMLAnchorElement>(".mini-brand")?.focus()
         }
         setIsMenuOpen(false)
       }
+    }
+
+    syncViewport()
+    mobileViewport.addEventListener("change", syncViewport)
+    return () => mobileViewport.removeEventListener("change", syncViewport)
+  }, [])
+
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return
     }
 
     function closeOnOutsidePointer(event: PointerEvent) {
@@ -30,15 +48,8 @@ export function SiteHeader() {
       }
     }
 
-    mobileViewport.addEventListener("change", closeOnDesktop)
-    if (isMenuOpen) {
-      document.addEventListener("pointerdown", closeOnOutsidePointer)
-    }
-
-    return () => {
-      mobileViewport.removeEventListener("change", closeOnDesktop)
-      document.removeEventListener("pointerdown", closeOnOutsidePointer)
-    }
+    document.addEventListener("pointerdown", closeOnOutsidePointer)
+    return () => document.removeEventListener("pointerdown", closeOnOutsidePointer)
   }, [isMenuOpen])
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -88,7 +99,7 @@ export function SiteHeader() {
         <span>{siteConfig.header.edition}</span>
       </a>
       <button
-        className="site-menu-toggle"
+        className="site-link site-menu-toggle"
         type="button"
         ref={menuButtonRef}
         aria-expanded={isMenuOpen}
@@ -96,26 +107,38 @@ export function SiteHeader() {
         onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
       >
         <span>{isMenuOpen ? siteConfig.header.closeMenuLabel : siteConfig.header.menuLabel}</span>
-        {isMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        <Menu className="site-menu-toggle__menu" aria-hidden="true" />
+        <X className="site-menu-toggle__close" aria-hidden="true" />
       </button>
-      <div className="site-header__links" id="site-header-links" data-open={isMenuOpen}>
-        <nav aria-label="Primary navigation">
-          {siteConfig.navigation.map((item) => (
-            <a key={item.href} href={item.href} onClick={handleNavigate}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-        <a
-          className="github-link"
-          href={siteConfig.repositoryUrl}
-          rel="noreferrer"
-          target="_blank"
-          onClick={handleNavigate}
-        >
-          <GitFork aria-hidden="true" />
-          <span>{siteConfig.header.sourceLabel}</span>
-        </a>
+      <div
+        className="site-header__links"
+        id="site-header-links"
+        data-open={isMenuOpen}
+        inert={isMobile && !isMenuOpen}
+      >
+        <div className="site-header__panel">
+          <nav aria-label="Primary navigation">
+            {siteConfig.navigation.map((item) => {
+              const Icon = navigationIcons[item.href]
+              return (
+                <a className="site-link" key={item.href} href={item.href} onClick={handleNavigate}>
+                  <Icon aria-hidden="true" />
+                  {item.label}
+                </a>
+              )
+            })}
+          </nav>
+          <a
+            className="site-link github-link"
+            href={siteConfig.repositoryUrl}
+            rel="noreferrer"
+            target="_blank"
+            onClick={handleNavigate}
+          >
+            <GitFork aria-hidden="true" />
+            <span>{siteConfig.header.sourceLabel}</span>
+          </a>
+        </div>
       </div>
     </header>
   )

@@ -115,18 +115,22 @@ export const siteConfig = {
     areas: [
       {
         label: "Apps",
+        shape: "square",
         description: "Applications, demos, and development projects",
       },
       {
         label: "Packages",
+        shape: "circle",
         description: "Reusable frontend components",
       },
       {
         label: "Workbench",
+        shape: "triangle",
         description: "Local Python utilities and experiments",
       },
       {
         label: "Others",
+        shape: "flower",
         description: "Userscripts, interface studies, and archived experiments",
       },
     ],

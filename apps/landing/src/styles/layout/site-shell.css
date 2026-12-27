@@ -10,6 +10,7 @@
   top: 12px;
   left: 12px;
   padding: 12px 16px;
+  border-radius: var(--radius-action);
   background: var(--color-ink);
   color: var(--color-paper);
   transform: translateY(-160%);
@@ -26,16 +27,6 @@
   min-height: var(--header-height);
   margin: 0 var(--page-gutter);
 }
-.site-header::after {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 1px;
-  background: var(--border-soft);
-  content: "";
-  pointer-events: none;
-}
 .mini-brand {
   display: flex;
   align-items: center;
@@ -45,6 +36,7 @@
   font-size: 1rem;
   font-weight: 800;
   letter-spacing: -0.035em;
+  transition: color var(--duration-interaction) var(--ease-interaction);
 }
 .mini-brand img {
   width: 27px;
@@ -70,14 +62,21 @@
   align-items: center;
   min-height: 44px;
 }
-.site-header__links {
+.site-header nav svg {
+  display: none;
+}
+.site-header__links,
+.site-header__panel {
   display: contents;
 }
 .site-menu-toggle {
   display: none;
+  grid-template-columns: 1fr 20px;
   align-items: center;
+  justify-items: end;
   justify-self: end;
   gap: 8px;
+  min-width: 82px;
   min-height: 44px;
   padding: 10px 0 10px 12px;
   border: 0;
@@ -90,27 +89,51 @@
   cursor: pointer;
 }
 .site-menu-toggle svg {
+  grid-area: 1 / 2;
   width: 20px;
   height: 20px;
-  transition: color var(--duration-interaction) var(--ease-interaction);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity var(--duration-interaction) var(--ease-interaction),
+    color var(--duration-interaction) var(--ease-interaction);
+}
+.site-menu-toggle[aria-expanded="false"] .site-menu-toggle__close {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.8);
+}
+.site-menu-toggle[aria-expanded="true"] .site-menu-toggle__menu {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.8);
 }
 .site-menu-toggle:hover svg,
 .site-menu-toggle[aria-expanded="true"] svg {
   color: var(--color-accent);
 }
-.site-header nav a,
-.github-link,
-.mini-brand,
-.site-footer__links a,
-.site-footer__back-to-top {
+.mini-brand:hover {
+  color: var(--color-accent);
+}
+.site-link {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius-icon);
   transition: color var(--duration-interaction) var(--ease-interaction);
 }
-.site-header nav a:hover,
-.github-link:hover,
-.mini-brand:hover,
-.site-footer__links a:hover,
-.site-footer__back-to-top:hover {
-  color: var(--color-accent);
+.site-link::before {
+  position: absolute;
+  z-index: -1;
+  inset: var(--link-inset, 3px -10px);
+  border-radius: inherit;
+  background: var(--color-red);
+  opacity: 0;
+  content: "";
+  pointer-events: none;
+  transition: opacity var(--duration-interaction) var(--ease-interaction);
+}
+.site-link:is(:hover, :focus-visible) {
+  color: var(--color-coral-deep);
+}
+.site-link:is(:hover, :focus-visible, [aria-expanded="true"])::before {
+  opacity: 0.1;
 }
 .github-link {
   display: inline-flex;
@@ -163,6 +186,14 @@
 }
 .site-footer__back-to-top {
   justify-self: end;
+  gap: 10px;
+  padding-inline: 17px;
+  border-radius: var(--radius-tab);
+  background: color-mix(in srgb, var(--color-red) 11%, var(--color-paper));
+  transition: background-color var(--duration-interaction) var(--ease-interaction);
+}
+.site-footer__back-to-top:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--color-red) 26%, var(--color-paper));
 }
 @media (max-width: 1000px) {
   .mini-brand span:last-child {
@@ -177,7 +208,8 @@
     column-gap: 16px;
   }
   .site-menu-toggle {
-    display: inline-flex;
+    --link-inset: 2px -9px 2px 2px;
+    display: inline-grid;
   }
   .mini-brand img {
     width: 28px;
@@ -189,48 +221,96 @@
     top: calc(100% + 8px);
     right: 0;
     left: 0;
-    max-height: calc(100dvh - 88px);
-    overflow-y: auto;
-    padding: 8px 20px 18px;
-    border: 1px solid var(--border-soft);
+    overflow: clip;
+    border-radius: var(--radius-card);
     background: var(--color-paper);
     box-shadow: 0 10px 24px rgb(85 85 85 / 8%);
   }
   .site-header__links[data-open="true"] {
+    display: grid;
+  }
+  .site-header__panel {
     display: block;
+    align-self: start;
+    max-height: calc(100dvh - 88px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 10px;
   }
   .site-header nav {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    font-size: 1.125rem;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--border-soft);
   }
-  .site-header nav a {
-    min-height: 52px;
-  }
-  .github-link {
+  .site-header__panel .site-link {
+    --link-inset: 2px 0;
     display: flex;
     justify-self: stretch;
-    width: 100%;
+    gap: 12px;
     min-height: 52px;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--border-soft);
+    padding-inline: 11px;
+    font-size: 1.0625rem;
+    font-weight: 650;
+  }
+  .site-header__panel .site-link svg {
+    display: block;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.8;
   }
   .site-footer {
     grid-template-columns: 1fr auto;
-    row-gap: 4px;
+    row-gap: 18px;
   }
   .site-footer__middle {
     grid-row: 2;
     grid-column: 1 / -1;
     width: 100%;
-    padding-top: 12px;
-    border-top: 1px solid var(--border-subtle);
+    padding-top: 13px;
+  }
+  .site-footer__back-to-top {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .site-header__links {
+    --menu-duration: 190ms;
+    --menu-easing: cubic-bezier(0.4, 0, 0.6, 1);
+    display: grid;
+    grid-template-rows: minmax(0, 0fr);
+    opacity: 0;
+    transform: translateY(-6px);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      grid-template-rows var(--menu-duration) var(--menu-easing),
+      transform var(--menu-duration) var(--menu-easing),
+      opacity var(--menu-duration) var(--menu-easing),
+      visibility var(--menu-duration);
+  }
+  .site-header__links[data-open="true"] {
+    --menu-duration: 300ms;
+    --menu-easing: cubic-bezier(0.22, 1, 0.36, 1);
+    grid-template-rows: minmax(0, 1fr);
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+    transition-property: grid-template-rows, transform, opacity;
   }
 }
 @media (max-width: 360px) {
   .site-footer__links ul {
+    --link-inset: 3px -5px;
     column-gap: 12px;
+  }
+}
+@media (max-width: 760px) and (forced-colors: active) {
+  .site-header__links {
+    outline: 1px solid CanvasText;
   }
 }

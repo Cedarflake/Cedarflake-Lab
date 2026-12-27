@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react"
+import { useState, type PointerEvent } from "react"
 
 import { siteConfig } from "../config/site"
 import { labStats } from "../lib/projectCatalog"
@@ -11,16 +12,48 @@ const brandInnerCutoutPath =
 
 const revaeaMark = brandOuterCutoutPath + brandInnerCutoutPath
 
+const symbols = {
+  square: <rect width="24" height="24" rx="5" />,
+  circle: <circle cx="12" cy="12" r="12" />,
+  triangle: (
+    <path d="M9.764 1.382A2.5 2.5 0 0 1 14.236 1.382L23.736 20.382A2.5 2.5 0 0 1 21.5 24H2.5A2.5 2.5 0 0 1 .264 20.382Z" />
+  ),
+  flower: <path d={revaeaMark} fillRule="evenodd" />,
+}
+
+interface LabSymbolProps {
+  shape: keyof typeof symbols
+  className?: string
+}
+
+export function LabSymbol({ shape, className }: LabSymbolProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox={shape === "flower" ? "400 182 132 132" : "0 0 24 24"}
+      fill="currentColor"
+      data-shape={shape}
+    >
+      {symbols[shape]}
+    </svg>
+  )
+}
+
 function GeometricMark() {
   return (
     <>
       <g className="hero__sun">
-        <circle cx="1082" cy="134" r="108" />
-        <path d="M1082 26V242M974 134H1190" />
+        <path
+          className="hero__sun-disc"
+          fillRule="evenodd"
+          d="M974 134a108 108 0 1 0 216 0a108 108 0 1 0 -216 0ZM1024 88a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z"
+        />
       </g>
-      <g className="hero__triangle">
-        <path d="M1082 210 1190 390H974Z" />
-      </g>
+      <path
+        className="hero__triangle"
+        d="M1069.251 217.096A15 15 0 0 1 1094.749 217.096L1187.749 367.096A15 15 0 0 1 1175 390H989A15 15 0 0 1 976.251 367.096Z"
+      />
     </>
   )
 }
@@ -31,11 +64,12 @@ interface LetterpressArtworkProps {
 
 function LetterpressArtwork({ isCompact = false }: LetterpressArtworkProps) {
   const counterId = isCompact ? "lab-counter-compact" : "lab-counter-wide"
+  const width = isCompact ? 960 : 1200
 
   return (
     <svg
       className={`hero__letterpress hero__letterpress--${isCompact ? "compact" : "wide"}`}
-      viewBox={isCompact ? "0 0 960 420" : "0 0 1200 420"}
+      viewBox={`0 0 ${width} 420`}
       aria-hidden="true"
     >
       <defs>
@@ -44,30 +78,24 @@ function LetterpressArtwork({ isCompact = false }: LetterpressArtworkProps) {
           <path className="hero__counter" d={revaeaMark} fill="black" fillRule="evenodd" />
         </mask>
       </defs>
-      <g className="hero__guides">
-        <path
-          d={
-            isCompact
-              ? "M0 390H960M0 26H960M300 0V420M634 0V420"
-              : "M0 390H1200M0 26H1200M300 0V420M634 0V420M968 0V420"
-          }
-        />
-      </g>
-      <g className="hero__letter hero__letter--l">
-        <path d="M30 26H112V266A42 42 0 0 0 154 308H274V390H154A124 124 0 0 1 30 266Z" />
-      </g>
-      <g className="hero__letter hero__letter--a">
-        <path
-          mask={`url(#${counterId})`}
-          d="M466 106a142 142 0 1 0 0 284 142 142 0 0 0 142-142V106H532v17a142 142 0 0 0-66-17Z"
-        />
-        <path d="M532 246H608V390H532Z" />
-      </g>
+      <path
+        className="hero__guides"
+        d={`M0 26H${width}M0 390H${width}M300 0V420M634 0V420${isCompact ? "" : "M968 0V420"}`}
+      />
+      <path
+        className="hero__letter hero__letter--l"
+        d="M30 49C30 33.705 37.705 26 53 26H89C104.295 26 112 33.705 112 49V266A42 42 0 0 0 154 308H251C266.295 308 274 315.705 274 331V367C274 382.295 266.295 390 251 390H154A124 124 0 0 1 30 266Z"
+      />
+      <path
+        className="hero__letter hero__letter--a"
+        mask={`url(#${counterId})`}
+        d="M466 106C486 106 504 109.6 520 116.6C527 119.7 530 119.9 534 114.5C538.6 108.3 543.4 106 553 106H587C601 106 608 113 608 127V369C608 383 601 390 587 390H553C543.4 390 538.6 387.7 534 381.5C530 376.1 527 376.3 520 379.4C504 386.4 486 390 466 390A142 142 0 0 1 466 106Z"
+      />
       <g className="hero__letter hero__letter--b">
         <path
           fillRule="evenodd"
           transform="translate(336 0)"
-          d={`M324 26H400V122a142 142 0 1 1-76 126Z${brandOuterCutoutPath}`}
+          d={`M324 47C324 33.035 331.035 26 345 26H379C392.965 26 400 33.035 400 47V107C400 118 404.6 119.7 414.5 115.8C430.5 109.5 448 106 466 106A142 142 0 1 1 324 248Z${brandOuterCutoutPath}`}
         />
       </g>
       {isCompact ? null : <GeometricMark />}
@@ -76,8 +104,22 @@ function LetterpressArtwork({ isCompact = false }: LetterpressArtworkProps) {
 }
 
 export function BauhausPoster() {
+  const [isSunTurned, setIsSunTurned] = useState(false)
+
+  function handleSunTap(event: PointerEvent) {
+    if (event.pointerType === "touch" && event.isPrimary) {
+      setIsSunTurned((turned) => !turned)
+    }
+  }
+
   return (
-    <section className="hero" id="top" aria-labelledby="hero-title" tabIndex={-1}>
+    <section
+      className="hero"
+      id="top"
+      aria-labelledby="hero-title"
+      tabIndex={-1}
+      data-sun-turned={isSunTurned}
+    >
       <div className="hero__masthead">
         <h1 id="hero-title">
           {siteConfig.hero.poster.wordmark}
@@ -85,16 +127,14 @@ export function BauhausPoster() {
         </h1>
         <div className="hero__edition">
           <a className="hero__revaea" href={siteConfig.hero.revaea.href}>
-            <svg viewBox="400 182 132 132" aria-hidden="true" className="hero__revaea-mark">
-              <path d={revaeaMark} fillRule="evenodd" />
-            </svg>
+            <LabSymbol shape="flower" className="hero__revaea-mark" />
             {siteConfig.hero.revaea.label}
             <ArrowUpRight className="hero__revaea-arrow" aria-hidden="true" />
           </a>
           <p>{siteConfig.hero.eyebrow}</p>
         </div>
       </div>
-      <div className="hero__composition" data-reveal>
+      <div className="hero__composition" data-reveal onPointerUp={handleSunTap}>
         <LetterpressArtwork />
         <LetterpressArtwork isCompact />
         <span className="hero__side-note" aria-hidden="true">
@@ -107,7 +147,13 @@ export function BauhausPoster() {
           <br />
           <span>{siteConfig.hero.poster.invitation}</span>
         </p>
-        <svg className="hero__mobile-mark" viewBox="968 0 232 420" aria-hidden="true" data-reveal>
+        <svg
+          className="hero__mobile-mark"
+          viewBox="968 0 232 420"
+          aria-hidden="true"
+          data-reveal
+          onPointerUp={handleSunTap}
+        >
           <GeometricMark />
         </svg>
         <p className="hero__description">{siteConfig.hero.description}</p>
@@ -129,9 +175,9 @@ export function BauhausPoster() {
           ))}
         </dl>
         <span className="hero__swatches" aria-hidden="true">
-          <i />
-          <i />
-          <i />
+          <LabSymbol shape="square" />
+          <LabSymbol shape="circle" />
+          <LabSymbol shape="triangle" />
         </span>
       </div>
     </section>

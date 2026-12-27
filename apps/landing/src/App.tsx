@@ -1,6 +1,7 @@
+import { ArrowUp, ArrowUpRight } from "lucide-react"
 import type { DragEvent } from "react"
 
-import { BauhausPoster } from "./components/BauhausPoster"
+import { BauhausPoster, LabSymbol } from "./components/BauhausPoster"
 import { CatalogCarousel } from "./components/CatalogCarousel"
 import { FeaturedCarousel } from "./components/FeaturedCarousel"
 import { SectionHeading } from "./components/SectionHeading"
@@ -109,13 +110,17 @@ export function App() {
           <ul className="bench-stack" aria-label="Workspace areas">
             {siteConfig.openBench.areas.map((area) => (
               <li key={area.label}>
-                <span>{area.label}</span>
+                <span>
+                  <LabSymbol shape={area.shape} />
+                  {area.label}
+                </span>
                 <p>{area.description}</p>
               </li>
             ))}
           </ul>
           <a href={siteConfig.repositoryUrl} rel="noreferrer" target="_blank">
             {siteConfig.openBench.actionLabel}
+            <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         </section>
       </main>
@@ -127,7 +132,7 @@ export function App() {
             <ul>
               {siteConfig.footer.links.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} rel="noreferrer" target="_blank">
+                  <a className="site-link" href={link.href} rel="noreferrer" target="_blank">
                     {link.label}
                   </a>
                 </li>
@@ -138,6 +143,7 @@ export function App() {
         </div>
         <a className="site-footer__back-to-top" href="#top">
           {siteConfig.footer.backToTopLabel}
+          <ArrowUp size={16} aria-hidden="true" />
         </a>
       </footer>
     </div>

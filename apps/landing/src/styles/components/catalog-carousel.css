@@ -7,22 +7,8 @@
   padding: 0 0 8px;
 }
 
-.catalog-carousel .carousel__slide {
-  border: 1px solid var(--border-soft);
-}
-
-.catalog-carousel .carousel__viewport:focus-visible {
-  border-radius: 0;
-}
-
-.catalog-carousel .catalog-card {
-  height: 100%;
-  border-right: 0;
-  border-bottom: 0;
-}
-
-.catalog-carousel .catalog-card__surface {
-  height: 100%;
+.catalog-carousel .carousel__controls {
+  --button-tint: 0%;
 }
 
 @media (max-width: 1040px) {
@@ -33,17 +19,11 @@
 
 @media (max-width: 760px) {
   .catalog-carousel {
-    --carousel-slide-width: calc(100% - 32px);
+    --carousel-slide-width: 100%;
   }
 
   .catalog-carousel .carousel__track {
     gap: 14px;
-  }
-}
-
-@media (max-width: 430px) {
-  .catalog-carousel {
-    --carousel-slide-width: calc(100% - 24px);
   }
 }
 
