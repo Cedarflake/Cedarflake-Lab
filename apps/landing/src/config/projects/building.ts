@@ -83,9 +83,9 @@ export const buildingProjectEntries = [
   {
     title: "Cedarflake Shizuku",
     repositoryUrl: "https://github.com/Cedarflake/Cedarflake-Shizuku",
-    updatedAt: "2026-12-15T14:41:34+08:00",
+    updatedAt: "2026-12-28T03:16:51+08:00",
     summary:
-      "A Windows player for your music collection, with synced lyrics and a progress bar that moves to the beat.",
+      "A music player for Windows, Linux and macOS with synced lyrics and a progress bar that moves to the beat.",
     label: "Desktop app",
     lifecycle: "active",
     kind: "app",
@@ -94,10 +94,10 @@ export const buildingProjectEntries = [
     showcase: {
       accentColor: "#FF75F2",
       label: "Local music player",
-      tags: ["Windows", "Flutter", "Dart"],
+      tags: ["Flutter", "Dart", "libmpv"],
       cover: {
         src: "/covers/shizuku.png",
-        alt: "Shizuku’s home screen with Ravel’s Lever du jour playing, recent tracks, and four newly added albums",
+        alt: "Debussy’s Arabesques on a record sleeve beside eight other albums, with Shizuku’s wave below",
         width: 3840,
         height: 2400,
       },
