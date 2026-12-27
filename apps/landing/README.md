@@ -81,6 +81,7 @@ Each showcase owns a six-digit hex `accentColor` in its project configuration. I
 | Project              | Accent    | Source                                          |
 | -------------------- | --------- | ----------------------------------------------- |
 | Ame                  | `#75CBFF` | Studio Ame wordmark                             |
+| Kaze                 | `#B56D42` | Kaze theme seed in `color_mode.dart`            |
 | Liminal Drift        | `#C3B36F` | `src/styles/common/tokens.css` accent           |
 | Copilot Task Study   | `#7DD3FC` | Light-mode semantic accent                      |
 | Focus Orb Playground | `#A4EFFF` | Default Aqua preset mid color                   |
@@ -98,6 +99,8 @@ The [Ame cover](public/covers/ame.png) shows the [Windows gallery](https://githu
 - Top row — [A Cowherd at Valhermeil, Auvers-sur-Oise](https://www.metmuseum.org/art/collection/search/437300), [Bouquet of Flowers](https://www.metmuseum.org/art/collection/search/437379), [The Calm Sea](https://www.metmuseum.org/art/collection/search/436005)
 - Middle row — [Nini in the Garden (Nini Lopez)](https://www.metmuseum.org/art/collection/search/438010), [The Garden of the Tuileries on a Winter Afternoon](https://www.metmuseum.org/art/collection/search/437314), [Vase of Flowers (Pink Background)](https://www.metmuseum.org/art/collection/search/437382), [Tahitian Landscape](https://www.metmuseum.org/art/collection/search/436451)
 - Bottom row — [A Ship in a Stormy Sea](https://www.metmuseum.org/art/collection/search/435570), [Bouquet of Flowers in a Vase](https://www.metmuseum.org/art/collection/search/436525), [Landscape](https://www.metmuseum.org/art/collection/search/459968)
+
+The [Kaze cover](public/covers/kaze.png) shows the [Windows transfer screen](https://github.com/Cedarflake/Cedarflake-Kaze/tree/eee5866f242d2a11e3cb7a39232028c65f7b812c) in dark mode. Flutter rendered the 1200 × 750 layout at 3.2× for a 3840 × 2400 PNG. The devices, addresses and files are examples.
 
 The [Shizuku cover](public/covers/shizuku.png) shows the [R6 home screen](https://github.com/Cedarflake/Cedarflake-Shizuku/tree/0a174091cd3895a656561bbed4f17769d78795b6) in dark mode. Flutter rendered the 1200 × 750 layout at 3.2× for a 3840 × 2400 PNG. The sample library uses [CC0](https://creativecommons.org/publicdomain/zero/1.0/) paintings from The Met.
 

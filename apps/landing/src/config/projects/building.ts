@@ -104,6 +104,33 @@ export const buildingProjectEntries = [
     },
   },
   {
+    title: "Cedarflake Kaze",
+    repositoryUrl: "https://github.com/Cedarflake/Cedarflake-Kaze",
+    externalAction: {
+      kind: "install",
+      url: "https://github.com/Cedarflake/Cedarflake-Kaze/releases",
+    },
+    updatedAt: "2026-12-27T20:04:57+08:00",
+    summary:
+      "A file transfer app for phones and computers on the same network. Photos can go straight to a folder chosen in File Explorer.",
+    label: "Desktop and mobile app",
+    lifecycle: "active",
+    kind: "app",
+    presentation: "catalog",
+    section: "building",
+    showcase: {
+      accentColor: "#B56D42",
+      label: "Local file transfer",
+      tags: ["Flutter", "Rust", "LocalSend"],
+      cover: {
+        src: "/covers/kaze.png",
+        alt: "Kaze shows three nearby devices, a drop area and three files received from a phone",
+        width: 3840,
+        height: 2400,
+      },
+    },
+  },
+  {
     title: "YouTube Auto Resume Extension",
     path: "apps/youtube-auto-resume-extension",
     updatedAt: "2026-07-16T23:37:42+08:00",

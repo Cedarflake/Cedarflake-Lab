@@ -9,7 +9,7 @@ export const seoConfig = {
   repositoryUrl: "https://github.com/Cedarflake/Cedarflake-Lab",
   title: "Cedarflake Lab — Software Projects and Experiments",
   description:
-    "Explore Cedarflake’s software projects on Revaea, from the Ame photo library and Shizuku music player to developer tools and interactive experiments.",
+    "Explore Cedarflake’s projects on Revaea, from the Ame photo library, Shizuku music player, and Kaze file transfer app to developer tools and experiments.",
   themeColor: "#ffffff",
   robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   socialImage: {
