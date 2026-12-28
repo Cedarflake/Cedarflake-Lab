@@ -45,7 +45,19 @@
   transform-box: fill-box;
   transform-origin: center;
 }
+.hero__composition,
+.hero__mobile-mark {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
 .hero__composition {
+  display: block;
+  width: 100%;
   position: relative;
   margin: 30px 0 25px;
 }
@@ -237,6 +249,9 @@
   .hero__mobile-mark:hover .hero__sun-disc {
     rotate: 90deg;
   }
+  .hero[data-sun-turned="true"] :is(.hero__composition, .hero__mobile-mark):hover .hero__sun-disc {
+    rotate: 180deg;
+  }
 }
 @keyframes letterpress-lock {
   from {
@@ -284,6 +299,7 @@
     padding-top: 12px;
   }
   .hero__composition {
+    width: calc(100% + 20px);
     margin: 14px -10px 22px;
   }
   .hero__letterpress--wide {

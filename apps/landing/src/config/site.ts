@@ -29,6 +29,9 @@ export const siteConfig = {
     sourceLabel: "GitHub",
     menuLabel: "Menu",
     closeMenuLabel: "Close",
+    soundLabel: "Sound",
+    muteLabel: "Mute sounds",
+    enableSoundLabel: "Enable sounds",
   },
   navigation: [
     { label: "Projects", href: "#projects" },
@@ -55,6 +58,7 @@ export const siteConfig = {
       manifesto: "form. function.",
       invitation: "room to play.",
       sideNote: "a study in possibility",
+      turnLabel: "Turn the sun",
       collectionLabel: "The collection",
     },
   },

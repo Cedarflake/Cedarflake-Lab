@@ -1,8 +1,9 @@
 import { ArrowUpRight } from "lucide-react"
-import { useState, type PointerEvent } from "react"
+import { useState } from "react"
 
 import { siteConfig } from "../config/site"
 import { labStats } from "../lib/projectCatalog"
+import { sounds } from "../lib/sound"
 
 // Studio core.py SHAPE_PATH, scaled to the original 132px counter with both contours intact.
 const brandOuterCutoutPath =
@@ -106,10 +107,9 @@ function LetterpressArtwork({ isCompact = false }: LetterpressArtworkProps) {
 export function BauhausPoster() {
   const [isSunTurned, setIsSunTurned] = useState(false)
 
-  function handleSunTap(event: PointerEvent) {
-    if (event.pointerType === "touch" && event.isPrimary) {
-      setIsSunTurned((turned) => !turned)
-    }
+  function handleSunTap() {
+    setIsSunTurned((turned) => !turned)
+    void sounds.play("sun")
   }
 
   return (
@@ -134,28 +134,38 @@ export function BauhausPoster() {
           <p>{siteConfig.hero.eyebrow}</p>
         </div>
       </div>
-      <div className="hero__composition" data-reveal onPointerUp={handleSunTap}>
+      <button
+        className="hero__composition"
+        type="button"
+        aria-label={siteConfig.hero.poster.turnLabel}
+        data-reveal
+        onPointerDown={(event) => sounds.prime(event, "sun")}
+        onClick={handleSunTap}
+      >
         <LetterpressArtwork />
         <LetterpressArtwork isCompact />
         <span className="hero__side-note" aria-hidden="true">
           {siteConfig.hero.poster.sideNote}
         </span>
-      </div>
+      </button>
       <div className="hero__caption">
         <p className="hero__manifesto">
           {siteConfig.hero.poster.manifesto}
           <br />
           <span>{siteConfig.hero.poster.invitation}</span>
         </p>
-        <svg
+        <button
           className="hero__mobile-mark"
-          viewBox="968 0 232 420"
-          aria-hidden="true"
+          type="button"
+          aria-label={siteConfig.hero.poster.turnLabel}
           data-reveal
-          onPointerUp={handleSunTap}
+          onPointerDown={(event) => sounds.prime(event, "sun")}
+          onClick={handleSunTap}
         >
-          <GeometricMark />
-        </svg>
+          <svg viewBox="968 0 232 420" aria-hidden="true">
+            <GeometricMark />
+          </svg>
+        </button>
         <p className="hero__description">{siteConfig.hero.description}</p>
         <a className="hero__explore" href={siteConfig.hero.primaryAction.href}>
           <span>{siteConfig.hero.primaryAction.label}</span>

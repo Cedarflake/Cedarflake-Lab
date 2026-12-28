@@ -1,8 +1,19 @@
-import { FolderGit2, GitFork, LayoutGrid, Menu, Wrench, X, type LucideIcon } from "lucide-react"
+import {
+  FolderGit2,
+  GitFork,
+  LayoutGrid,
+  Menu,
+  Volume2,
+  VolumeX,
+  Wrench,
+  X,
+  type LucideIcon,
+} from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import type { FocusEvent, KeyboardEvent, MouseEvent } from "react"
 
 import { siteConfig } from "../config/site"
+import { sounds } from "../lib/sound"
 
 const navigationIcons = {
   "#projects": LayoutGrid,
@@ -13,8 +24,25 @@ const navigationIcons = {
 export function SiteHeader() {
   const [isMobile, setIsMobile] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isSoundOn, setIsSoundOn] = useState(true)
+  const wasMenuOpen = useRef(false)
   const headerRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    setIsSoundOn(sounds.enabled)
+    const sync = () => sounds.sync()
+    document.addEventListener("visibilitychange", sync)
+    return () => {
+      document.removeEventListener("visibilitychange", sync)
+      sounds.dispose()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (isMobile && wasMenuOpen.current && !isMenuOpen) void sounds.play("close")
+    wasMenuOpen.current = isMenuOpen
+  }, [isMobile, isMenuOpen])
 
   useEffect(() => {
     const mobileViewport = window.matchMedia("(max-width: 760px)")
@@ -80,6 +108,25 @@ export function SiteHeader() {
     focusTarget?.focus({ preventScroll: true })
   }
 
+  function toggleMenu() {
+    if (!isMenuOpen) void sounds.play("open")
+    setIsMenuOpen((open) => !open)
+  }
+
+  const SoundIcon = isSoundOn ? Volume2 : VolumeX
+  const soundToggle = (
+    <button
+      type="button"
+      className="site-sound-toggle"
+      aria-label={siteConfig.header.soundLabel}
+      aria-pressed={isSoundOn}
+      title={isSoundOn ? siteConfig.header.muteLabel : siteConfig.header.enableSoundLabel}
+      onClick={() => setIsSoundOn(sounds.toggle())}
+    >
+      <SoundIcon size={19} aria-hidden="true" />
+    </button>
+  )
+
   return (
     <header
       className="site-header"
@@ -98,18 +145,22 @@ export function SiteHeader() {
         <span>{siteConfig.header.brand}</span>
         <span>{siteConfig.header.edition}</span>
       </a>
-      <button
-        className="site-link site-menu-toggle"
-        type="button"
-        ref={menuButtonRef}
-        aria-expanded={isMenuOpen}
-        aria-controls="site-header-links"
-        onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
-      >
-        <span>{isMenuOpen ? siteConfig.header.closeMenuLabel : siteConfig.header.menuLabel}</span>
-        <Menu className="site-menu-toggle__menu" aria-hidden="true" />
-        <X className="site-menu-toggle__close" aria-hidden="true" />
-      </button>
+      <div className="site-header__menu">
+        {isMobile && soundToggle}
+        <button
+          className="site-link site-menu-toggle"
+          type="button"
+          ref={menuButtonRef}
+          aria-expanded={isMenuOpen}
+          aria-controls="site-header-links"
+          onPointerDown={(event) => sounds.prime(event, isMenuOpen ? "close" : "open")}
+          onClick={toggleMenu}
+        >
+          <span>{isMenuOpen ? siteConfig.header.closeMenuLabel : siteConfig.header.menuLabel}</span>
+          <Menu className="site-menu-toggle__menu" aria-hidden="true" />
+          <X className="site-menu-toggle__close" aria-hidden="true" />
+        </button>
+      </div>
       <div
         className="site-header__links"
         id="site-header-links"
@@ -128,16 +179,19 @@ export function SiteHeader() {
               )
             })}
           </nav>
-          <a
-            className="site-link github-link"
-            href={siteConfig.repositoryUrl}
-            rel="noreferrer"
-            target="_blank"
-            onClick={handleNavigate}
-          >
-            <GitFork aria-hidden="true" />
-            <span>{siteConfig.header.sourceLabel}</span>
-          </a>
+          <div className="site-header__actions">
+            {!isMobile && soundToggle}
+            <a
+              className="site-link github-link"
+              href={siteConfig.repositoryUrl}
+              rel="noreferrer"
+              target="_blank"
+              onClick={handleNavigate}
+            >
+              <GitFork aria-hidden="true" />
+              <span>{siteConfig.header.sourceLabel}</span>
+            </a>
+          </div>
         </div>
       </div>
     </header>

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useId, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 
+import { sounds } from "../lib/sound"
+
 interface CarouselItem {
   title: string
 }
@@ -117,6 +119,9 @@ export function Carousel<Project extends CarouselItem>({
         0,
         Math.min(maximumScrollLeft, getSlideScrollLeft(viewport, slide)),
       )
+
+      const distance = targetScrollLeft - viewport.scrollLeft
+      if (Math.abs(distance) > 1) void sounds.play(distance > 0 ? "next" : "previous")
 
       isProgrammaticScrollRef.current = true
 
@@ -251,6 +256,9 @@ export function Carousel<Project extends CarouselItem>({
             <button
               className="icon-button"
               type="button"
+              onPointerDown={(event) => {
+                if (!isAtStart) sounds.prime(event, "previous")
+              }}
               onClick={() => {
                 if (!isAtStart) scrollToProject(activeIndex - 1)
               }}
@@ -263,6 +271,9 @@ export function Carousel<Project extends CarouselItem>({
             <button
               className="icon-button"
               type="button"
+              onPointerDown={(event) => {
+                if (!isAtEnd) sounds.prime(event, "next")
+              }}
               onClick={() => {
                 if (!isAtEnd) scrollToProject(activeIndex + 1)
               }}
