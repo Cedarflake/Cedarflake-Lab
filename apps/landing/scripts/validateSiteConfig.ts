@@ -24,12 +24,14 @@ function validateText(value: unknown, path: string) {
   }
 
   if (Array.isArray(value)) {
-    value.forEach((item, index) => validateText(item, `${path}[${index}]`))
+    value.forEach((item: unknown, index) => validateText(item, `${path}[${index}]`))
     return
   }
 
   if (value && typeof value === "object") {
-    Object.entries(value).forEach(([key, item]) => validateText(item, `${path}.${key}`))
+    Object.entries(value).forEach(([key, item]: [string, unknown]) =>
+      validateText(item, `${path}.${key}`),
+    )
   }
 }
 
