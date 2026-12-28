@@ -83,6 +83,10 @@ export const buildingProjectEntries = [
   {
     title: "Cedarflake Shizuku",
     repositoryUrl: "https://github.com/Cedarflake/Cedarflake-Shizuku",
+    externalAction: {
+      kind: "install",
+      url: "https://github.com/Cedarflake/Cedarflake-Shizuku/releases",
+    },
     updatedAt: "2026-12-28T03:16:51+08:00",
     summary:
       "A music player for Windows, Linux and macOS with synced lyrics and a progress bar that moves to the beat.",
