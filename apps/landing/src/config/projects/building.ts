@@ -32,6 +32,10 @@ export const buildingProjectEntries = [
   {
     title: "Cedarflake Ame",
     repositoryUrl: "https://github.com/Cedarflake/Cedarflake-Ame",
+    externalAction: {
+      kind: "install",
+      url: "https://github.com/Cedarflake/Cedarflake-Ame/releases",
+    },
     updatedAt: "2026-12-15T05:43:44+08:00",
     summary:
       "A Windows image library for browsing large collections, organizing albums, and finding visually similar images.",
