@@ -27,6 +27,7 @@ export const siteConfig = {
     edition: `Lab / ${currentYear}`,
     homeLabel: "Cedarflake Lab home",
     sourceLabel: "GitHub",
+    support: { label: "Support", href: "https://afdian.com/a/cedarflake" },
     menuLabel: "Menu",
     closeMenuLabel: "Close",
     soundLabel: "Sound",

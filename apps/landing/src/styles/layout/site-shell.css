@@ -172,7 +172,7 @@
 .site-link:is(:hover, :focus-visible, [aria-expanded="true"])::before {
   opacity: 0.1;
 }
-.github-link {
+.site-header__external-link {
   display: inline-flex;
   justify-self: end;
   align-items: center;
@@ -181,7 +181,7 @@
   font-size: 0.875rem;
   font-weight: 700;
 }
-.github-link svg {
+.site-header__external-link svg {
   width: 18px;
   height: 18px;
 }

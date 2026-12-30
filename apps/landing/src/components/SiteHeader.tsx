@@ -1,6 +1,7 @@
 import {
   FolderGit2,
   GitFork,
+  Heart,
   LayoutGrid,
   Menu,
   Volume2,
@@ -182,7 +183,7 @@ export function SiteHeader() {
           <div className="site-header__actions">
             {!isMobile && soundToggle}
             <a
-              className="site-link github-link"
+              className="site-link site-header__external-link"
               href={siteConfig.repositoryUrl}
               rel="noreferrer"
               target="_blank"
@@ -190,6 +191,16 @@ export function SiteHeader() {
             >
               <GitFork aria-hidden="true" />
               <span>{siteConfig.header.sourceLabel}</span>
+            </a>
+            <a
+              className="site-link site-header__external-link"
+              href={siteConfig.header.support.href}
+              rel="noreferrer"
+              target="_blank"
+              onClick={handleNavigate}
+            >
+              <Heart aria-hidden="true" />
+              <span>{siteConfig.header.support.label}</span>
             </a>
           </div>
         </div>
